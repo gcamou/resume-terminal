@@ -12,7 +12,11 @@ npm install
 npm run dev      # http://localhost:4321
 npm run build    # static output in dist/
 npm run check    # type and template checks
+npm run pdf      # regenerate public/resume.pdf from resume.json (fails if it exceeds one page)
 ```
+
+After editing `src/data/resume.json`, run `npm run pdf` and commit the updated `public/resume.pdf`
+so the downloadable resume never drifts from the site.
 
 Requires Node.js 22.23.4 or later.
 

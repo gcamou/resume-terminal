@@ -1,0 +1,271 @@
+---
+// Print-only page. scripts/build-pdf.ts renders it to public/resume.pdf (US Letter, one page).
+// Not linked from the site and excluded from search engines.
+import { resume } from '../../data/resume';
+
+const { person, contact, summary, experience, certifications, education, resumePdf } = resume;
+const strip = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+
+// Highlight indexes shown for the two most recent roles; the rest use their one-line summary
+// so the resume stays on one page. Base22 leads with the platform, governance, compliance and team.
+const BULLETS: number[][] = [
+  [0, 1, 2, 4],
+  [0, 1, 2],
+];
+const skillsPdf = [
+  { label: 'Agentic AI', text: 'Claude Code, MCP, multi-agent orchestration, LLM evals' },
+  { label: 'AI / LLM', text: 'Anthropic API, Azure OpenAI, RAG' },
+  { label: 'Cloud & DevOps', text: 'Azure, GitHub Actions, GitLab CI, Azure DevOps' },
+  { label: 'Engineering', text: 'C#, .NET 8, React, TypeScript, SQL Server, Python' },
+  { label: 'Architecture', text: 'Clean / Onion, microservices, TDD, C4, TOGAF' },
+  { label: 'Compliance', text: 'SOC 2, GDPR, WCAG 2.1 AA, Section 508' },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>{person.name} — Resume</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@600;700&display=swap"
+    />
+  </head>
+  <body>
+    <div class="page">
+      <header>
+        <div>
+          <p class="prompt">{person.handle}@resume:~$</p>
+          <h1>{person.name}</h1>
+          <p class="headline">{person.headline}</p>
+        </div>
+        <ul class="contact">
+          <li><a href={`mailto:${contact.email}`}>{contact.email}</a></li>
+          <li><a href={contact.website}>{strip(contact.website)}</a></li>
+          <li><a href={contact.linkedin}>{strip(contact.linkedin)}</a></li>
+          <li><a href={contact.github}>{strip(contact.github)}</a></li>
+          <li>{person.location}</li>
+        </ul>
+      </header>
+
+      <p class="summary">{summary}</p>
+
+      <div class="cols">
+        <main>
+          <h2>Experience</h2>
+          {
+            experience.map((job, i) => (
+              <section class="job">
+                <div class="job-head">
+                  <span class="role">
+                    {job.company === 'Earlier' ? `Earlier — ${job.role}` : `${job.role} — ${job.company}`}
+                  </span>
+                  <span class="dates">
+                    {job.start} – {job.end}
+                  </span>
+                </div>
+                {i < BULLETS.length && job.highlights.length > 0 ? (
+                  <ul>
+                    {BULLETS[i].map((k) => job.highlights[k]).filter(Boolean).map((h) => (
+                      <li>{h}</li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p>{job.summary}</p>
+                )}
+              </section>
+            ))
+          }
+        </main>
+
+        <aside>
+          <section>
+            <h2>Skills</h2>
+            {
+              skillsPdf.map((s) => (
+                <p class="skill">
+                  <strong>{s.label}</strong>
+                  <br />
+                  {s.text}
+                </p>
+              ))
+            }
+          </section>
+          <section>
+            <h2>Certifications</h2>
+            <ul class="plain">
+              {certifications.map((c) => <li>{c.name} · {c.year}</li>)}
+            </ul>
+          </section>
+          <section>
+            <h2>Education</h2>
+            <p><strong>{education.degree}</strong><br />{education.school} · {education.year}</p>
+          </section>
+          <section>
+            <h2>Languages</h2>
+            <p>{person.languages.join(' · ')}</p>
+          </section>
+        </aside>
+      </div>
+
+      <footer>
+        <span>Interactive version: {strip(contact.website)}</span>
+        <span>Updated {resumePdf.updated}</span>
+      </footer>
+    </div>
+  </body>
+</html>
+
+<style is:global>
+  @page {
+    size: letter;
+    margin: 0;
+  }
+  html,
+  body {
+    margin: 0;
+    background: #fbfbf9;
+  }
+  body {
+    color: #1a2326;
+    font-family: 'Inter', Arial, sans-serif;
+    font-size: 11.5px;
+    line-height: 1.42;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .page {
+    width: 816px;
+    height: 1056px;
+    box-sizing: border-box;
+    padding: 42px 48px 36px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    overflow: hidden;
+  }
+  a {
+    color: #0f6e66;
+    text-decoration: none;
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 24px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #0f2a33;
+  }
+  .prompt {
+    margin: 0 0 4px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #0f6e66;
+  }
+  h1 {
+    margin: 0;
+    font-family: 'Space Grotesk', Arial, sans-serif;
+    font-size: 32px;
+    line-height: 1;
+    letter-spacing: -0.01em;
+    color: #0f2a33;
+  }
+  .headline {
+    margin: 4px 0 0;
+    font-size: 14px;
+    font-weight: 500;
+    color: #3a4a4f;
+  }
+  .contact {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    text-align: right;
+    color: #3a4a4f;
+  }
+  .summary {
+    margin: 0;
+    font-size: 12px;
+    text-wrap: pretty;
+  }
+  .cols {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    gap: 26px;
+  }
+  main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  aside {
+    flex: 0 0 200px;
+    padding-left: 18px;
+    border-left: 1px solid #c9d1d2;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  h2 {
+    margin: 0 0 4px;
+    font-family: 'Space Grotesk', Arial, sans-serif;
+    font-size: 12.5px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #0f6e66;
+  }
+  .job-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .role {
+    font-weight: 600;
+    color: #0f2a33;
+  }
+  .dates {
+    flex: none;
+    color: #3a4a4f;
+  }
+  .job ul {
+    margin: 2px 0 0;
+    padding-left: 14px;
+    color: #2a3a3f;
+  }
+  .job li + li {
+    margin-top: 1px;
+  }
+  .job p,
+  aside p {
+    margin: 2px 0 0;
+    color: #2a3a3f;
+  }
+  .skill {
+    margin: 0 0 5px !important;
+  }
+  .plain {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  footer {
+    display: flex;
+    justify-content: space-between;
+    padding-top: 8px;
+    border-top: 1px solid #c9d1d2;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: #5a6a6f;
+  }
+</style>

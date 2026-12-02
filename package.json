@@ -12,13 +12,16 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "astro": "astro"
+    "astro": "astro",
+    "pdf": "astro build && node scripts/build-pdf.ts && astro build"
   },
   "dependencies": {
     "astro": "^7.4.14"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@types/node": "^24.19.4",
+    "playwright": "^1.65.2",
     "typescript": "^6.0.3"
   }
 }
