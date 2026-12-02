@@ -1,0 +1,59 @@
+---
+import { resume } from '../data/resume';
+
+const links = [
+  { href: '#about', label: 'About' },
+  { href: '#platform', label: 'Agentic platform' },
+  { href: '#experience', label: 'Experience' },
+  { href: '#skills', label: 'Skills' },
+  { href: '#resume', label: 'Resume' },
+  { href: '#contact', label: 'Contact' },
+];
+---
+
+<header class="container nav">
+  <a class="brand mono" href="#top" aria-label={`${resume.person.name}, home`}>
+    <span class="user">{resume.person.handle}</span><span class="sep">@</span><span class="host">resume</span><span class="sep">:~$</span>
+  </a>
+  <nav aria-label="Sections">
+    <ul>
+      {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+    </ul>
+  </nav>
+</header>
+
+<style>
+  .nav {
+    padding-block: 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .brand {
+    font-size: 15px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .user { color: var(--pink); }
+  .host { color: var(--green); }
+  .sep { color: var(--muted); }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 28px;
+    font-size: 15px;
+    font-weight: 500;
+  }
+  ul a {
+    color: var(--muted);
+    text-decoration: none;
+  }
+  ul a:hover {
+    color: var(--text);
+  }
+</style>

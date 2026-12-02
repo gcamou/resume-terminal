@@ -1,0 +1,30 @@
+---
+import { resume } from '../data/resume';
+
+const year = new Date().getFullYear();
+---
+
+<footer>
+  <div class="container inner mono">
+    <span>© {year} {resume.person.name} · gcamou.io</span>
+    <span>Cookie-free, anonymous visit counting. <span class="ok">exit 0</span></span>
+  </div>
+</footer>
+
+<style>
+  footer {
+    border-top: 1px solid #16303a;
+  }
+  .inner {
+    padding-block: 32px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    justify-content: space-between;
+    font-size: 13px;
+    color: var(--dim);
+  }
+  .ok {
+    color: var(--muted);
+  }
+</style>

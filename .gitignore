@@ -22,3 +22,6 @@ certificates/
 # OS / editor
 .DS_Store
 .idea/
+
+# local browser-automation artifacts
+.playwright-mcp/

@@ -1,0 +1,47 @@
+---
+import { resume } from '../data/resume';
+---
+
+<section class="band" aria-label="At a glance">
+  <dl class="container grid">
+    {
+      resume.stats.map((s) => (
+        <div class="stat">
+          <dt>{s.label}</dt>
+          <dd>{s.value}</dd>
+        </div>
+      ))
+    }
+  </dl>
+</section>
+
+<style>
+  .band {
+    border-block: 1px solid #16303a;
+    background: rgba(15, 30, 36, 0.6);
+  }
+  .grid {
+    margin: 0 auto;
+    padding-block: 40px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+    gap: 32px;
+  }
+  .stat {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    gap: 4px;
+  }
+  dd {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 44px;
+    font-weight: 700;
+    line-height: 1.1;
+  }
+  dt {
+    color: var(--muted);
+    font-size: 15px;
+  }
+</style>

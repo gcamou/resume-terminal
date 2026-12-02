@@ -1,0 +1,146 @@
+---
+import { resume } from '../data/resume';
+import SectionHeader from './SectionHeader.astro';
+
+const { platform } = resume;
+---
+
+<section id="platform" class="container section platform" aria-labelledby="platform-title">
+  <SectionHeader id="platform-title" prompt="$ agents run --ticket-to-merge" title={platform.title} lead={platform.intro} />
+
+  <div class="pipeline">
+    <ol aria-label="Pipeline stages">
+      {
+        platform.stages.map((st, i) => (
+          <li>
+            <span class:list={['stage', 'mono', { gate: st.gate }]}>
+              {st.label}
+              {st.gate && <span class="visually-hidden"> (human approval gate)</span>}
+            </span>
+            {i < platform.stages.length - 1 && (
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4f6b73" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" /><path d="m13 6 6 6-6 6" /></svg>
+            )}
+          </li>
+        ))
+      }
+    </ol>
+    <p class="legend mono">highlighted = human approval gate</p>
+  </div>
+
+  <dl class="metrics">
+    {
+      platform.metrics.map((m) => (
+        <div class="card metric">
+          <dt>{m.label}</dt>
+          <dd data-count={m.value} data-suffix={m.suffix ?? ''}>{m.value}{m.suffix ?? ''}</dd>
+        </div>
+      ))
+    }
+  </dl>
+
+  <div class="pillars">
+    {
+      platform.pillars.map((p) => (
+        <div class="pillar">
+          <h3 class="mono">{p.title}/</h3>
+          <p>{p.text}</p>
+        </div>
+      ))
+    }
+  </div>
+  <p class="source">{platform.source}</p>
+</section>
+
+<style>
+  .platform {
+    display: flex;
+    flex-direction: column;
+    gap: 36px;
+  }
+  .pipeline {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+  li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .stage {
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid #24434d;
+    background: #0e2027;
+    font-size: 14px;
+    color: var(--text-soft);
+  }
+  .stage.gate {
+    border-color: var(--pink);
+    color: var(--pink);
+  }
+  .legend,
+  .source {
+    margin: 0;
+    font-size: 13px;
+    color: var(--dim);
+  }
+  .metrics {
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+    gap: 16px;
+  }
+  .metric {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    gap: 6px;
+    padding: 22px;
+  }
+  .metric dd {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 34px;
+    font-weight: 700;
+    line-height: 1.1;
+  }
+  .metric dt {
+    font-size: 15px;
+    color: var(--muted);
+    text-wrap: pretty;
+  }
+  .pillars {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(460px, 100%), 1fr));
+    gap: 16px;
+  }
+  .pillar {
+    padding: 24px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .pillar h3 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--pink);
+  }
+  .pillar p {
+    margin: 0;
+    color: var(--text-soft);
+    text-wrap: pretty;
+  }
+</style>

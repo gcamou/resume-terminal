@@ -1,0 +1,85 @@
+---
+import { resume } from '../data/resume';
+
+// Static first frame. Phase 3 makes the prompt interactive (commands, history, chips).
+const { person } = resume;
+---
+
+<div class="terminal">
+  <div class="bar">
+    <span class="dot red" aria-hidden="true"></span>
+    <span class="dot amber" aria-hidden="true"></span>
+    <span class="dot green" aria-hidden="true"></span>
+    <span class="title mono">{person.handle} — zsh</span>
+  </div>
+  <div class="body mono" role="log" aria-label="Terminal output">
+    <p class="pink">gcamou.io v2.0 — interactive resume</p>
+    <p class="muted">Type 'help' or tap a command below.</p>
+    <p class="cmd"><span class="pink">{person.handle}</span> <span class="muted">~</span> <span class="cyan">❯</span> whoami</p>
+    <p class="pink">{person.name} — {person.currentRole}</p>
+    <p>{person.intro}</p>
+    <p class="cmd"><span class="pink">{person.handle}</span> <span class="muted">~</span> <span class="cyan">❯</span> <span class="cursor" aria-hidden="true"></span></p>
+  </div>
+</div>
+
+<style>
+  .terminal {
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--border-strong);
+    background: rgba(9, 30, 36, 0.92);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(79, 214, 196, 0.06);
+  }
+  .bar {
+    height: 40px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 16px;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border-strong);
+  }
+  .dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+  }
+  .dot.red { background: #ff605c; }
+  .dot.amber { background: #ffbd44; }
+  .dot.green { background: #00ca4e; }
+  .title {
+    margin-left: 10px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .body {
+    min-height: 300px;
+    padding: 18px 20px 22px;
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--text);
+  }
+  .body p {
+    margin: 0;
+  }
+  .cmd {
+    margin-top: 12px !important;
+  }
+  .pink { color: var(--pink); }
+  .cyan { color: var(--cyan); }
+  .muted { color: var(--muted); }
+  .cursor {
+    display: inline-block;
+    width: 9px;
+    height: 18px;
+    background: var(--text);
+    vertical-align: -3px;
+    animation: blink 1.1s steps(1) infinite;
+  }
+  @keyframes blink {
+    50% { opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cursor { animation: none; }
+  }
+</style>

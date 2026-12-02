@@ -1,0 +1,70 @@
+---
+import { resume } from '../data/resume';
+
+// Phase 2: direct channels only. Phase 5 adds the form (Turnstile + Pages Function).
+const { contact, person } = resume;
+const linkedinLabel = contact.linkedin.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+const githubLabel = contact.github.replace(/^https?:\/\//, '');
+---
+
+<section id="contact" class="container section contact" aria-labelledby="contact-title">
+  <div class="intro">
+    <p class="eyebrow">$ mail gerardo</p>
+    <h2 id="contact-title" class="h2">Let's build something.</h2>
+    <p class="lead">A role, a project or a technical question — I usually reply within {person.replyTime}.</p>
+  </div>
+  <ul class="channels">
+    <li>
+      <a href={`mailto:${contact.email}`}>
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3 7 9 6 9-6"></path></svg>
+        {contact.email}
+      </a>
+    </li>
+    <li>
+      <a href={contact.linkedin} rel="me noopener" target="_blank">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"></rect><path d="M8 10v7"></path><path d="M8 7v.01"></path><path d="M12 17v-4a2 2 0 0 1 4 0v4"></path><path d="M12 10v7"></path></svg>
+        {linkedinLabel}
+      </a>
+    </li>
+    <li>
+      <a href={contact.github} rel="me noopener" target="_blank">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-4 1.5-4-2-6-2.5"></path><path d="M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"></path></svg>
+        {githubLabel}
+      </a>
+    </li>
+  </ul>
+</section>
+
+<style>
+  .contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 40px 56px;
+    align-items: flex-end;
+    padding-bottom: 96px;
+  }
+  .intro {
+    flex: 1 1 420px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .channels {
+    flex: 1 1 320px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .channels a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+</style>

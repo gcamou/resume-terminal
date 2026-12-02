@@ -1,0 +1,178 @@
+{
+  "person": {
+    "name": "Gerardo Camou",
+    "handle": "gcamou",
+    "title": "Lead AI Architect",
+    "headline": "Lead AI Architect · Agentic Engineering · .NET / Azure",
+    "tagline": "I design how teams build software with AI agents — fast, governed and compliant.",
+    "intro": "20+ years of architecture across .NET, Azure and industrial IoT. Today I build agentic delivery platforms where AI agents ship code under human-in-the-loop governance.",
+    "currentRole": "Lead AI Architect at Base22",
+    "location": "Arizona, USA · remote",
+    "replyTime": "1 business day",
+    "languages": ["Spanish — native", "English — full professional"]
+  },
+  "contact": {
+    "email": "pingme@gcamou.io",
+    "website": "https://gcamou.io",
+    "linkedin": "https://www.linkedin.com/in/gerardogabrielcamou/",
+    "github": "https://github.com/gcamou"
+  },
+  "summary": "AI architect with 20+ years designing and shipping mission-critical software. Creator of an agentic software-delivery platform, adopted by two organizations, where AI agents take work from ticket to merge under human-in-the-loop governance with built-in security, privacy and accessibility review. Background modernizing .NET and Azure platforms at scale (300+ credit unions), shipping production RAG features, and leading distributed teams across the US, LATAM, Europe and Asia.",
+  "about": [
+    "I've spent two decades as a software architect: modernizing a credit union software suite serving 300+ credit unions, running IIoT programs for glass manufacturing, and leading distributed teams across the US, LATAM, Europe and Asia.",
+    "Each step automated the bottleneck of the one before — deployments, integrations, releases. Now it's the development process itself: AI agents that plan, build, review and test, with humans approving what matters."
+  ],
+  "stats": [
+    { "value": "20+", "label": "years designing and shipping software" },
+    { "value": "2", "label": "organizations running my agentic delivery platform" },
+    { "value": "184/184", "label": "agent verdicts confirmed by independent human review" },
+    { "value": "300+", "label": "credit unions served by platforms I architected" }
+  ],
+  "platform": {
+    "title": "An agentic delivery platform, built from scratch.",
+    "intro": "AI agents take each ticket all the way to merge. Humans approve at the gates that matter, and an agent only earns the right to block a merge after proving it agrees with human reviewers.",
+    "stages": [
+      { "label": "intake", "gate": false },
+      { "label": "plan", "gate": true },
+      { "label": "spec", "gate": true },
+      { "label": "implement", "gate": false },
+      { "label": "pull request", "gate": false },
+      { "label": "review", "gate": false },
+      { "label": "browser QA", "gate": false },
+      { "label": "merge", "gate": true }
+    ],
+    "metrics": [
+      { "value": 54, "label": "real issues taken from ticket to merge across 2 codebases" },
+      { "value": 184, "suffix": "/184", "label": "independent human reviews agreed with the agents (bar: 90%)" },
+      { "value": 4, "label": "agents promoted to merge-blocking gates: plan, spec, implement, review" },
+      { "value": 89, "label": "problems sent back for revision before merge, incl. security and accessibility" },
+      { "value": 33, "label": "skills in the platform" },
+      { "value": 58, "label": "releases in 4 months" }
+    ],
+    "pillars": [
+      { "title": "governance", "text": "Agents advance on safe steps and pause for human approval at critical gates. Every verdict is logged and joined against human decisions." },
+      { "title": "compliance", "text": "Specialist review agents for security (SOC 2 / ISO 27001), privacy (GDPR / LGPD / CCPA) and accessibility (WCAG 2.1 AA / Section 508)." },
+      { "title": "qa", "text": "A QA agent drives a real browser with Playwright to execute each ticket's acceptance criteria, and telemetry flags self-reports that CI contradicts." },
+      { "title": "scale", "text": "An orchestrator runs several tickets in parallel in isolated git worktrees, across GitHub, GitLab and Jira." }
+    ],
+    "source": "Figures from the platform's calibration telemetry, Jun – Nov 2026."
+  },
+  "experience": [
+    {
+      "company": "Base22",
+      "role": "Lead AI Architect — Agentic Engineering",
+      "location": "Remote · USA",
+      "start": "Jun 2026",
+      "end": "Present",
+      "summary": "Designed and built from scratch an agentic delivery platform, now adopted by two organizations, where AI agents take work from ticket to merge under human-in-the-loop governance.",
+      "highlights": [
+        "Designed and built from scratch an agentic software-delivery platform (33 skills, 58 releases in 4 months), now adopted by two organizations.",
+        "Engineered human-in-the-loop governance: agents block merges only after 90%+ agreement with human reviewers; exceeded it with 184/184 independent reviews and promoted 4 agents to merge-blocking gates.",
+        "Built compliance into the pipeline with security (SOC 2 / ISO 27001), privacy (GDPR / LGPD / CCPA) and accessibility (WCAG 2.1 AA / Section 508) review agents, delivering for U.S. public-sector digital platforms.",
+        "Automated end-to-end QA with agents that drive a real browser (Playwright); tamper-evident telemetry across 350 agent verdicts and 54 issues.",
+        "Lead a 7-person distributed team (US and Pakistan); own the platform architecture and direct releases."
+      ]
+    },
+    {
+      "company": "Technologia Corporation",
+      "role": "Senior Software Architect / Full Stack Developer",
+      "location": "Peoria, Arizona",
+      "start": "Jun 2022",
+      "end": "Jun 2026",
+      "summary": "Lead architect for a credit union software suite, including the flagship SafireIQ platform, serving 300+ credit unions.",
+      "highlights": [
+        "Transformed delivery from 1–2 releases a year with manual per-customer deployments to CI/CD with ~15-minute builds and releases in under an hour.",
+        "Led modernization from a legacy monolith toward REST APIs and a SaaS-aligned architecture, reaching ~80% migration to Azure.",
+        "Shipped production AI features: a RAG-based expert agent plus assistant and notification modules on Azure OpenAI / OpenAI with prompt guardrails.",
+        "Owned third-party integrations, including BillerIQ payment processing, LexisNexis and nsoftware.",
+        "Managed and mentored a 10-person distributed team in Pakistan."
+      ]
+    },
+    {
+      "company": "Tech Mahindra",
+      "role": "Solution Architect, LATAM",
+      "location": "Hermosillo, Sonora",
+      "start": "Oct 2021",
+      "end": "Jun 2022",
+      "summary": "Designed a multi-country integration architecture across Brazil, Colombia, Panama and Mexico on Azure, REST, SOAP and Kafka, through to the first UAT handoff.",
+      "highlights": [
+        "Designed a multi-country integration architecture connecting partners for quoting and endorsements on Azure, REST, SOAP and Kafka.",
+        "Produced C4 architecture artifacts and joined sprint governance with executive stakeholders in Atlanta."
+      ]
+    },
+    {
+      "company": "Arte Digital",
+      "role": "Software Architect",
+      "location": "Tijuana, Baja California",
+      "start": "Sep 2020",
+      "end": "Oct 2021",
+      "summary": "Led the modernization of two CRMs with Onion Architecture, TDD and SOLID (~3× throughput) and cut deployments for 350+ customers from a month to under an hour.",
+      "highlights": [
+        "Led a full modernization with Onion Architecture, TDD and SOLID, improving team throughput by about 3×.",
+        "Automated deployments for 350+ customers, from ~1 month of manual work to under an hour with CI/CD (Octopus Deploy).",
+        "Managed 6 developers plus UX and QA while staying hands-on."
+      ]
+    },
+    {
+      "company": "Hexaware",
+      "role": "Sr. Full Stack Software Engineer",
+      "location": "Monterrey, Nuevo León",
+      "start": "Apr 2019",
+      "end": "Sep 2020",
+      "summary": "Delivered React and TypeScript apps on a microservice platform, built 2FA/JWT security components and led an ~8-person team in Poland.",
+      "highlights": [
+        "Delivered React and TypeScript web applications with Storybook and Material UI on a microservice platform.",
+        "Built reusable security components (2FA, JWT), tuned SQL performance and introduced caching.",
+        "Led an engagement with an ~8-person team in Poland."
+      ]
+    },
+    {
+      "company": "FAMA",
+      "role": "Expert on Control Software",
+      "location": "Monterrey, Nuevo León",
+      "start": "Aug 2016",
+      "end": "Mar 2019",
+      "summary": "Owned SCADA software for glass-forming machines over OPC UA, led two teams and an R&D budget of ~MXN 8M + ~USD 500K, and deployed to three plants.",
+      "highlights": [
+        "Built SCADA integrating PLC-driven equipment over OPC UA with ICONICS Genesis64 + Hyper Historian.",
+        "Led two teams (5 + 4 engineers) and managed an R&D budget of ~MXN 8M + ~USD 500K."
+      ]
+    },
+    {
+      "company": "Earlier",
+      "role": "Software Architect · Sr. .NET Developer",
+      "location": "Monterrey & Hermosillo",
+      "start": "2005",
+      "end": "2016",
+      "summary": "Consultancy work for OXXO (15,000+ stores; daily close from 3h to 1h), ABA Seguros / Chubb, Carrier and others.",
+      "highlights": []
+    }
+  ],
+  "skills": [
+    { "group": "agentic-ai", "items": ["Claude Code", "MCP", "Multi-agent orchestration", "Agent skills", "LLM-as-judge evals", "Human–agent calibration"] },
+    { "group": "ai-llm", "items": ["Anthropic API", "Azure OpenAI", "RAG", "Prompt guardrails"] },
+    { "group": "cloud-devops", "items": ["Azure", "GitHub Actions", "GitLab CI", "Azure DevOps", "CI/CD"] },
+    { "group": "backend", "items": ["C#", ".NET 8", "ASP.NET MVC", "REST APIs", "SignalR", "Entity Framework"] },
+    { "group": "frontend-data", "items": ["React", "TypeScript", "Material UI", "SQL Server", "Python"] },
+    { "group": "architecture", "items": ["Clean / Onion", "Microservices", "SOLID", "TDD", "C4", "TOGAF"] },
+    { "group": "compliance", "items": ["SOC 2 / ISO 27001", "GDPR / CCPA", "WCAG 2.1 AA", "Section 508"] }
+  ],
+  "certifications": [
+    { "name": "Anthropic — Claude Code in Action · Model Context Protocol · Claude with the Anthropic API · Agent Skills", "year": "2026" },
+    { "name": "Microsoft Certified: Azure Fundamentals", "year": "2023" },
+    { "name": "TOGAF Fundamentals I & II", "year": "2020" },
+    { "name": "OPC UA Technology · ICONICS Genesis64 + Hyper Historian", "year": "2017–2018" },
+    { "name": "Project Management Diploma", "year": "2017" }
+  ],
+  "education": {
+    "degree": "B.Sc. Computer Science",
+    "school": "Universidad de Sonora",
+    "year": "2006",
+    "focus": "Specialization in AI, computer vision and genetic algorithms"
+  },
+  "resumePdf": {
+    "path": "/resume.pdf",
+    "pages": 1,
+    "updated": "Dec 2026"
+  }
+}

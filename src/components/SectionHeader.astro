@@ -1,0 +1,25 @@
+---
+interface Props {
+  id: string;
+  prompt: string;
+  title: string;
+  lead?: string;
+}
+
+const { id, prompt, title, lead } = Astro.props;
+---
+
+<div class="header">
+  <p class="eyebrow">{prompt}</p>
+  <h2 id={id} class="h2">{title}</h2>
+  {lead && <p class="lead">{lead}</p>}
+</div>
+
+<style>
+  .header {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 780px;
+  }
+</style>

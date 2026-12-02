@@ -1,0 +1,96 @@
+---
+import { resume } from '../data/resume';
+
+const { person, about } = resume;
+---
+
+<section id="about" class="container section about" aria-labelledby="about-title">
+  <figure>
+    <img
+      src="/images/desk.jpeg"
+      width="1920"
+      height="1006"
+      loading="lazy"
+      decoding="async"
+      alt="Gerardo's desk: split keyboard, a 'Code is Art' mug and the books Clean Code and C# TDD"
+    />
+    <figcaption class="mono">~/desk — where the work happens</figcaption>
+  </figure>
+  <div class="text">
+    <p class="eyebrow">$ cat about.md</p>
+    <h2 id="about-title" class="h2">From writing the code to designing the system that writes it.</h2>
+    {about.map((p) => <p class="para">{p}</p>)}
+    <p class="current mono"><span>currently →</span> <strong>{person.currentRole}</strong></p>
+    <ul class="chips">
+      {person.languages.map((l) => <li>{l}</li>)}
+      <li>{person.location}</li>
+    </ul>
+  </div>
+</section>
+
+<style>
+  .about {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 56px;
+  }
+  figure,
+  .text {
+    flex: 1 1 420px;
+    min-width: 0;
+  }
+  figure {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  img {
+    width: 100%;
+    height: 360px;
+    object-fit: cover;
+    object-position: center 70%;
+    border-radius: 14px;
+    border: 1px solid var(--border-strong);
+    display: block;
+  }
+  figcaption {
+    font-size: 13px;
+    color: var(--dim);
+  }
+  .text {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .para {
+    margin: 0;
+    color: var(--text-soft);
+    text-wrap: pretty;
+  }
+  .current {
+    margin: 0;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .current strong {
+    color: var(--text);
+    font-weight: 500;
+  }
+  .chips {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .chips li {
+    padding: 6px 12px;
+    border: 1px solid #24434d;
+    border-radius: 999px;
+  }
+</style>
