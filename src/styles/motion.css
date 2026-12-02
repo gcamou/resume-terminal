@@ -1,0 +1,33 @@
+/*
+ * Motion. Everything here is progressive: without support or with
+ * prefers-reduced-motion, content is simply static and fully visible.
+ */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes reveal {
+  from { opacity: 0; transform: translateY(28px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(6px); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rise-1 { animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .rise-2 { animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) 0.18s both; }
+  .bob { animation: bob 1.8s ease-in-out infinite; }
+
+  /* Scroll-driven reveal: pure CSS, no JavaScript. Ends once the block has fully entered. */
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+  }
+}

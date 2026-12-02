@@ -5,7 +5,7 @@ const { person, about } = resume;
 ---
 
 <section id="about" class="container section about" aria-labelledby="about-title">
-  <figure>
+  <figure class="reveal">
     <img
       src="/images/desk.jpeg"
       width="1920"
@@ -16,7 +16,7 @@ const { person, about } = resume;
     />
     <figcaption class="mono">~/desk — where the work happens</figcaption>
   </figure>
-  <div class="text">
+  <div class="text reveal">
     <p class="eyebrow">$ cat about.md</p>
     <h2 id="about-title" class="h2">From writing the code to designing the system that writes it.</h2>
     {about.map((p) => <p class="para">{p}</p>)}

@@ -6,7 +6,7 @@ const { person, resumePdf } = resume;
 ---
 
 <section id="top" class="container hero" aria-labelledby="hero-title">
-  <div class="copy">
+  <div class="copy rise-1">
     <p class="status mono"><span class="led" aria-hidden="true"></span>{person.title} · Base22</p>
     <h1 id="hero-title">{person.name}</h1>
     <p class="tagline">{person.tagline}</p>
@@ -19,13 +19,18 @@ const { person, resumePdf } = resume;
       <a class="btn btn-ghost" href="#contact">Get in touch</a>
     </div>
   </div>
-  <div class="terminal-col">
+  <div class="terminal-col rise-2">
     <TerminalWindow />
   </div>
+  <a href="#platform" class="cue mono bob" aria-label="Scroll to the agentic platform">
+    <span>scroll</span>
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"></path><path d="m6 13 6 6 6-6"></path></svg>
+  </a>
 </section>
 
 <style>
   .hero {
+    position: relative;
     min-height: min(calc(100svh - 88px), 860px);
     padding-block: 40px 88px;
     display: flex;
@@ -85,6 +90,28 @@ const { person, resumePdf } = resume;
     flex-wrap: wrap;
     gap: 12px;
     margin-top: 8px;
+  }
+  .cue {
+    position: absolute;
+    left: 50%;
+    bottom: 24px;
+    margin-left: -60px;
+    width: 120px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--dim);
+    text-decoration: none;
+  }
+  .cue:hover {
+    color: var(--text);
+  }
+  @media (max-width: 900px) {
+    .cue {
+      display: none;
+    }
   }
   @media (max-width: 600px) {
     .terminal-col {

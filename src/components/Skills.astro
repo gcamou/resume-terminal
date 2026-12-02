@@ -11,7 +11,7 @@ const { skills, certifications, education } = resume;
   <div class="grid">
     {
       skills.map((g) => (
-        <div class="card group">
+        <div class="card group reveal">
           <h3 class="mono">{g.group}/</h3>
           <ul>
             {g.items.map((it) => <li>{it}</li>)}
@@ -22,12 +22,12 @@ const { skills, certifications, education } = resume;
   </div>
 
   <div class="grid">
-    <div class="card plain">
+    <div class="card plain reveal">
       <h3 class="mono">education/</h3>
       <p class="degree">{education.degree}</p>
       <p class="muted">{education.school} · {education.year} · {education.focus}</p>
     </div>
-    <div class="card plain">
+    <div class="card plain reveal">
       <h3 class="mono">certifications/</h3>
       <ul class="certs">
         {certifications.map((c) => <li>{c.name} — {c.year}</li>)}

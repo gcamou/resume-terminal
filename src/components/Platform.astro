@@ -27,10 +27,10 @@ const { platform } = resume;
     <p class="legend mono">highlighted = human approval gate</p>
   </div>
 
-  <dl class="metrics">
+  <dl class="metrics" data-countup>
     {
       platform.metrics.map((m) => (
-        <div class="card metric">
+        <div class="card metric reveal">
           <dt>{m.label}</dt>
           <dd data-count={m.value} data-suffix={m.suffix ?? ''}>{m.value}{m.suffix ?? ''}</dd>
         </div>
@@ -41,7 +41,7 @@ const { platform } = resume;
   <div class="pillars">
     {
       platform.pillars.map((p) => (
-        <div class="pillar">
+        <div class="pillar reveal">
           <h3 class="mono">{p.title}/</h3>
           <p>{p.text}</p>
         </div>
@@ -50,6 +50,40 @@ const { platform } = resume;
   </div>
   <p class="source">{platform.source}</p>
 </section>
+
+<script>
+  // Count the platform metrics up from 0 the first time they scroll into view.
+  // The server-rendered final values stay put without JS or with reduced motion.
+  const grid = document.querySelector<HTMLElement>('[data-countup]');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (grid && !reduce && 'IntersectionObserver' in window) {
+    const cells = [...grid.querySelectorAll<HTMLElement>('[data-count]')];
+    const render = (p: number) => {
+      for (const el of cells) {
+        el.textContent = `${Math.round(Number(el.dataset.count) * p)}${el.dataset.suffix ?? ''}`;
+      }
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        observer.disconnect();
+        let start: number | null = null;
+        const step = (t: number) => {
+          start ??= t;
+          const k = Math.min(1, (t - start) / 1400);
+          render(1 - Math.pow(1 - k, 3));
+          if (k < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      },
+      { threshold: 0.3 },
+    );
+    render(0);
+    observer.observe(grid);
+  }
+</script>
 
 <style>
   .platform {
