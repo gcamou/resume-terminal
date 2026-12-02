@@ -1,0 +1,79 @@
+/* Design tokens — taken from the approved canvas design (dark, Solarized-derived). */
+:root {
+  color-scheme: dark;
+
+  /* surfaces */
+  --bg: #0a1418;
+  --surface: #0e1e24;
+  --surface-2: #10242b;
+  --border: #17323b;
+  --border-strong: #1f3a44;
+
+  /* text (all ≥ 4.5:1 on --bg) */
+  --text: #e7eef0;
+  --text-soft: #c9d6d9;
+  --muted: #9ab0b6;
+  --dim: #7f979e;
+
+  /* accents */
+  --cyan: #4fd6c4;
+  --pink: #f27ab8;
+  --green: #b5cc5e;
+  --amber: #f5b85a;
+  --red: #ff8a80;
+  --on-accent: #06272a;
+
+  /* type */
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-display: 'Space Grotesk', 'Inter', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  /* layout */
+  --container: 1200px;
+  --gutter: 32px;
+  --radius: 12px;
+}
+
+@media (max-width: 600px) {
+  :root {
+    --gutter: 16px;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+a {
+  color: var(--cyan);
+}
+
+a:hover {
+  color: #8be8db;
+}
+
+:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}

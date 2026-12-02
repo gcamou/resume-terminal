@@ -1,0 +1,24 @@
+# build output
+dist/
+# generated types
+.astro/
+
+# dependencies
+node_modules/
+
+# logs
+npm-debug.log*
+
+# environment variables and Cloudflare local state
+.env
+.env.*
+.dev.vars
+.wrangler/
+
+# private source material — never published
+resumes/
+certificates/
+
+# OS / editor
+.DS_Store
+.idea/

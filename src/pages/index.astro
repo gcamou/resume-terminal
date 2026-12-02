@@ -1,0 +1,43 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout>
+  <main class="placeholder">
+    <p class="prompt"><span class="user">gcamou</span><span class="sep">@</span><span class="host">resume</span><span class="sep">:~$</span> building v2…</p>
+    <h1>Gerardo Camou</h1>
+    <p>Lead AI Architect. The new site is under construction.</p>
+    <p><a href="mailto:pingme@gcamou.io">pingme@gcamou.io</a></p>
+  </main>
+</BaseLayout>
+
+<style>
+  .placeholder {
+    max-width: var(--container);
+    min-height: 100svh;
+    margin: 0 auto;
+    padding: var(--gutter);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 12px;
+  }
+  .prompt {
+    margin: 0;
+    font-family: var(--font-mono);
+    color: var(--muted);
+  }
+  .user { color: var(--pink); }
+  .host { color: var(--green); }
+  .sep { color: var(--muted); }
+  h1 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(40px, 8vw, 72px);
+    line-height: 1.05;
+  }
+  p {
+    margin: 0;
+    color: var(--text-soft);
+  }
+</style>
