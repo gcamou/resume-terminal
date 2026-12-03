@@ -49,11 +49,14 @@ published.
 
 ## Deployment
 
-Cloudflare Pages, connected to this repository:
+Cloudflare Pages project `gcamou-io`, connected to this repository through the Cloudflare GitHub app:
 
 - Build command: `npm run build`
 - Output directory: `dist`
-- Custom domain: `gcamou.io`
+- Environment variable (Production and Preview): `NODE_VERSION=24.16.0`
+- Production branch: `master` → `gcamou-io.pages.dev`
+- Every other branch gets a preview at `<branch>.gcamou-io.pages.dev`
+- Custom domain: `gcamou.io` (DNS on Cloudflare; mail stays on Google Workspace)
 
 The legacy site on `master` is still served by GitHub Pages through the root `CNAME` file. Keep it
 until the Cloudflare Pages deployment is live and DNS points to Cloudflare, then remove `CNAME` and
