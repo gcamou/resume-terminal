@@ -58,6 +58,5 @@ Cloudflare Pages project `gcamou-io`, connected to this repository through the C
 - Every other branch gets a preview at `<branch>.gcamou-io.pages.dev`
 - Custom domain: `gcamou.io` (DNS on Cloudflare; mail stays on Google Workspace)
 
-The legacy site on `master` is still served by GitHub Pages through the root `CNAME` file. Keep it
-until the Cloudflare Pages deployment is live and DNS points to Cloudflare, then remove `CNAME` and
-disable GitHub Pages.
+GitHub Pages is no longer used: the legacy `CNAME` file was removed when `gcamou.io` moved to
+Cloudflare Pages.
