@@ -43,14 +43,14 @@ const actions = [
       }
     </ol>
 
+    <button class="icon top" type="button" data-top aria-label="Back to top">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14" /><path d="M12 20V9" /><path d="m7 13 5-5 5 5" /></svg>
+    </button>
     <button class="icon step" type="button" data-step="-1" aria-label="Previous section">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6" /></svg>
     </button>
     <button class="icon step" type="button" data-step="1" aria-label="Next section">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
-    </button>
-    <button class="icon top" type="button" data-top aria-label="Back to top">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5" /><path d="m5 12 7-7 7 7" /></svg>
     </button>
     <button class="kbd mono" type="button" data-open aria-haspopup="dialog" aria-label="Open command palette">
       <span class="k-full">⌘K</span><span class="k-short" aria-hidden="true">
@@ -209,16 +209,21 @@ const actions = [
       sel = 0;
       mark();
     };
-    // On touch screens, focusing the field would pop the keyboard over the list: let people tap.
-    const touch = window.matchMedia('(pointer: coarse)').matches;
+    // On phones the palette sits at the top (like Spotlight). Fit it between the top of the
+    // screen and the on-screen keyboard, which shrinks the visual viewport but not dvh on iOS.
+    const vv = window.visualViewport;
+    const fit = () => {
+      if (vv) palette.style.setProperty('--vvh', `${Math.round(vv.height)}px`);
+    };
+    vv?.addEventListener('resize', fit);
     const open = () => {
       if (palette.open) return;
       q.value = '';
       filter();
+      fit();
       palette.showModal();
-      // showModal() focuses the field by default; on touch, hand focus to the list instead.
-      if (touch) palette.querySelector<HTMLElement>('[data-list]')!.focus();
-      else q.focus();
+      // Focus inside the tap's own handler so iOS raises the keyboard.
+      q.focus();
     };
     q.addEventListener('input', filter);
     q.addEventListener('keydown', (e) => {
@@ -525,9 +530,13 @@ const actions = [
       gap: 8px;
       padding-left: 14px;
     }
-    .dots,
-    .top {
+    .dots {
       display: none;
+    }
+    .dock .icon,
+    .dock .kbd {
+      height: 38px;
+      min-width: 38px;
     }
     .step {
       display: grid;
@@ -548,20 +557,12 @@ const actions = [
     .kbd {
       padding: 0;
     }
+    /* Top sheet: the keyboard opens below it, so the field and results stay in view. */
     .palette {
-      margin: auto auto 0;
-      width: 100vw;
-      max-width: 100vw;
-      max-height: 78dvh;
-      border-radius: 18px 18px 0 0;
-      padding-bottom: env(safe-area-inset-bottom, 0px);
-    }
-    /* Once the search field is focused the keyboard takes the bottom half:
-       move the sheet to the top so the field and the results stay visible. */
-    .palette:has(input:focus) {
-      margin: 8px auto auto;
-      max-height: calc(100dvh - 16px);
+      margin: calc(8px + env(safe-area-inset-top, 0px)) auto auto;
       width: calc(100vw - 16px);
+      max-width: calc(100vw - 16px);
+      max-height: calc(var(--vvh, 100dvh) - 16px);
       border-radius: 16px;
     }
     .pal-foot {
