@@ -43,7 +43,13 @@ const actions = [
       }
     </ol>
 
-    <button class="icon" type="button" data-top aria-label="Back to top">
+    <button class="icon step" type="button" data-step="-1" aria-label="Previous section">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6" /></svg>
+    </button>
+    <button class="icon step" type="button" data-step="1" aria-label="Next section">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+    </button>
+    <button class="icon top" type="button" data-top aria-label="Back to top">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5" /><path d="m5 12 7-7 7 7" /></svg>
     </button>
     <button class="kbd mono" type="button" data-open aria-haspopup="dialog" aria-label="Open command palette">
@@ -57,10 +63,10 @@ const actions = [
 <dialog class="palette" data-palette aria-label="Command palette">
   <form method="dialog" class="pal-in">
     <label class="mono" for="pal-q"><span class="user">{resume.person.handle}</span> <span class="path">~</span> ❯</label>
-    <input id="pal-q" type="text" autocomplete="off" spellcheck="false" placeholder="jump to… (about, exp, pdf)" data-q />
+    <input id="pal-q" type="text" autocomplete="off" spellcheck="false" placeholder="jump to…" data-q />
     <button class="esc mono" type="submit" aria-label="Close">esc</button>
   </form>
-  <ul class="pal-list" role="listbox" aria-label="Commands" data-list>
+  <ul class="pal-list" role="listbox" aria-label="Commands" tabindex="-1" data-list>
     {
       sections.map((s) => (
         <li>
@@ -160,6 +166,25 @@ const actions = [
     );
     onScroll();
 
+    // Previous / next section (shown on phones, where the dots don't fit).
+    const steps = [...wrap.querySelectorAll<HTMLButtonElement>('[data-step]')];
+    const syncSteps = () => {
+      const i = ids.indexOf(current);
+      steps.forEach((b) => {
+        const j = i + Number(b.dataset.step);
+        b.disabled = j < 0 || j >= sections.length;
+      });
+    };
+    steps.forEach((b) =>
+      b.addEventListener('click', () => {
+        const target = sections[ids.indexOf(current) + Number(b.dataset.step)];
+        target?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+      }),
+    );
+    // Run after the scroll handler above has updated `current` in its own animation frame.
+    window.addEventListener('scroll', () => requestAnimationFrame(syncSteps), { passive: true });
+    syncSteps();
+
     wrap.querySelector('[data-top]')!.addEventListener('click', () => {
       window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
     });
@@ -184,12 +209,16 @@ const actions = [
       sel = 0;
       mark();
     };
+    // On touch screens, focusing the field would pop the keyboard over the list: let people tap.
+    const touch = window.matchMedia('(pointer: coarse)').matches;
     const open = () => {
       if (palette.open) return;
       q.value = '';
       filter();
       palette.showModal();
-      q.focus();
+      // showModal() focuses the field by default; on touch, hand focus to the list instead.
+      if (touch) palette.querySelector<HTMLElement>('[data-list]')!.focus();
+      else q.focus();
     };
     q.addEventListener('input', filter);
     q.addEventListener('keydown', (e) => {
@@ -375,6 +404,13 @@ const actions = [
   .k-short {
     display: none;
   }
+  .step {
+    display: none;
+  }
+  .icon:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
 
   /* Palette */
   .palette {
@@ -439,6 +475,7 @@ const actions = [
     margin: 0;
     padding: 8px;
     overflow-y: auto;
+    outline: none;
   }
   .pal-list a {
     display: flex;
@@ -459,9 +496,10 @@ const actions = [
   }
   .cmd {
     flex: none;
-    width: 15ch;
+    width: 16ch;
     font-size: 13px;
     color: var(--dim);
+    white-space: nowrap;
   }
   .desc {
     font-size: 15px;
@@ -487,8 +525,12 @@ const actions = [
       gap: 8px;
       padding-left: 14px;
     }
-    .dots {
+    .dots,
+    .top {
       display: none;
+    }
+    .step {
+      display: grid;
     }
     .prompt {
       font-size: 13px;
@@ -510,14 +552,27 @@ const actions = [
       margin: auto auto 0;
       width: 100vw;
       max-width: 100vw;
+      max-height: 78dvh;
       border-radius: 18px 18px 0 0;
       padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    /* Once the search field is focused the keyboard takes the bottom half:
+       move the sheet to the top so the field and the results stay visible. */
+    .palette:has(input:focus) {
+      margin: 8px auto auto;
+      max-height: calc(100dvh - 16px);
+      width: calc(100vw - 16px);
+      border-radius: 16px;
     }
     .pal-foot {
       display: none;
     }
+    .pal-list a {
+      gap: 10px;
+    }
     .cmd {
-      width: 13ch;
+      width: 15ch;
+      font-size: 12px;
     }
   }
 
