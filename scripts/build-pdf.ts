@@ -24,11 +24,11 @@ const TYPES: Record<string, string> = {
   '.png': 'image/png',
 };
 
-/** Minimal static server for dist/: `/a/b` resolves to `/a/b/index.html`. */
+/** Minimal static server for dist/: `/a/b` resolves to `/a/b.html`, then `/a/b/index.html`. */
 function serveDist(port: number): Promise<Server> {
   const server = createServer(async (req, res) => {
     const path = normalize(decodeURIComponent((req.url ?? '/').split('?')[0])).replace(/^(\.\.[/\\])+/, '');
-    const candidates = extname(path) ? [path] : [join(path, 'index.html')];
+    const candidates = extname(path) ? [path] : [`${path}.html`, join(path, 'index.html')];
     for (const rel of candidates) {
       try {
         const body = await readFile(join(DIST, rel));

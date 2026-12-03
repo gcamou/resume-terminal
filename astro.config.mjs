@@ -5,4 +5,7 @@ import { defineConfig } from 'astro/config';
 export default defineConfig({
   site: 'https://gcamou.io',
   trailingSlash: 'never',
+  // Emit /print/resume.html instead of /print/resume/index.html so Cloudflare Pages serves
+  // /print/resume without redirecting to a trailing slash.
+  build: { format: 'file' },
 });
