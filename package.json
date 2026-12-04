@@ -16,7 +16,9 @@
     "pdf": "astro build && node scripts/build-pdf.ts && astro build"
   },
   "dependencies": {
-    "astro": "^7.4.14"
+    "@types/three": "^0.171.0",
+    "astro": "^7.4.14",
+    "three": "^0.171.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",

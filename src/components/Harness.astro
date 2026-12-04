@@ -1,0 +1,1178 @@
+---
+// "Scale your delivery with agentic AI": an interactive, generic model of agentic delivery.
+// A WebGL scene (desktop) or a 3D-tilted board (phones) shows tickets moving through the full lifecycle;
+// a capacity-vs-cost chart and a risks list keep the pitch honest. No client or project data.
+import { resume } from '../data/resume';
+import SectionHeader from './SectionHeader.astro';
+import DeliveryScene from './DeliveryScene.astro';
+
+const { harness } = resume;
+const { before, after } = harness.scenarios;
+const [healthyMin, healthyMax] = after.healthy;
+const maxCurve = Math.max(...harness.curve);
+const sessions = harness.curve.map((m, i) => ({
+  n: i + 1,
+  m,
+  cost: i + 1,
+  healthy: i + 1 >= healthyMin && i + 1 <= healthyMax,
+}));
+// Cost line points in a 0–100 viewBox (x = bar centers, y = cost scaled to the same max as output).
+const costPoints = sessions
+  .map((s, i) => `${((i + 0.5) / sessions.length) * 100},${100 - (s.cost / maxCurve) * 100}`)
+  .join(' ');
+---
+
+<section id="scale" class="container section harness" aria-labelledby="harness-title">
+  <SectionHeader id="harness-title" prompt="$ ai --scale-delivery" title={harness.title} lead={harness.intro} />
+
+  <div
+    class="sim"
+    data-sim
+    data-before={before.tasksPerSprint}
+    data-curve={JSON.stringify(harness.curve)}
+    data-healthy-max={healthyMax}
+  >
+    <p class="eyebrow-sm mono">{harness.eyebrow}</p>
+    <p class="invite">Pick a scenario and watch a two-week sprint play out.</p>
+
+    <div class="scenarios" role="group" aria-label="Scenario">
+      <button type="button" class="scenario" data-mode="before" aria-pressed="false">
+        <span class="s-label">{before.label}</span>
+        <span class="s-detail">{before.detail}</span>
+      </button>
+      <button type="button" class="scenario" data-mode="after" aria-pressed="true">
+        <span class="s-label">{after.label}</span>
+        <span class="s-detail">{after.detail}</span>
+      </button>
+    </div>
+
+    <div class="controls">
+      <label class="slider mono" data-slider>
+        <span>AI agent sessions</span>
+        <input type="range" min="1" max={after.maxSessions} value={after.defaultSessions} data-sessions-input />
+        <output data-sessions-out>{after.defaultSessions}</output>
+      </label>
+      <p class="warn" data-warn hidden>
+        Past {healthyMax} sessions you are in the <span class="term" tabindex="0" aria-describedby="cc-def-1">coffin corner<span class="tip" role="tooltip" id="cc-def-1"><b>Coffin corner</b> (aviation): the altitude where an aircraft's slowest safe speed and its fastest safe speed meet, leaving almost no margin for error.<span class="tip-here"><b>Here:</b> the point where adding AI agent sessions stops paying off. Too few waste the budget and compute you have; too many outrun them, and work starts to queue.</span></span></span>: costs keep climbing while compute, budget and the human reviewing plans and merges become the bottleneck.
+      </p>
+      <div class="views mono" role="group" aria-label="View">
+        <button type="button" data-view="3d" aria-pressed="true">3d view</button>
+        <button type="button" data-view="board" aria-pressed="false">board view</button>
+      </div>
+      <div class="buttons">
+        <button type="button" class="play mono" data-restart aria-label="Restart the sprint from day 1">↺ restart</button>
+        <button type="button" class="play mono" data-play aria-pressed="true">pause</button>
+      </div>
+    </div>
+
+    <dl class="readout">
+      <div><dt>sprint day</dt><dd class="mono"><span data-day>1</span>/14</dd></div>
+      <div><dt>tasks in production this sprint</dt><dd class="mono" data-closed>0</dd></div>
+      <div><dt>expected per sprint</dt><dd class="mono">≈ <span data-pace>0</span></dd></div>
+      <div class="multi"><dt>output per engineer</dt><dd class="mono" data-multi>1×</dd></div>
+      <div class="cost"><dt>AI compute cost</dt><dd class="mono" data-cost>—</dd></div>
+    </dl>
+
+    <div class="stage" aria-hidden="true">
+      <div class="board">
+        <div class="human" data-human>
+          <span class="dot"></span>
+          <span class="mono" data-human-label>you · orchestrator</span>
+        </div>
+        <div class="cols">
+          {
+            harness.stages.map((st, i) => (
+              <span class:list={['col', 'mono', { gate: st.gate }]}>
+                <b>{i + 1}</b> {st.key}
+              </span>
+            ))
+          }
+        </div>
+        {
+          Array.from({ length: after.maxSessions }, (_, i) => (
+            <div class="row" data-row={i}>
+              <span class="who mono" data-who>{`agent ${i + 1}`}</span>
+              <div class="lane">
+                {harness.stages.map((st) => <span class:list={['slot', { gate: st.gate }]} />)}
+                <span class="ticket mono" data-ticket>#101</span>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+
+    <DeliveryScene />
+
+    <p class="lane-note" data-lane-note>
+      Each lane is one AI agent session taking a ticket from the board all the way to production. Pink steps wait for a
+      human.
+    </p>
+
+    <ol class="steps">
+      {
+        harness.stages.map((st, i) => (
+          <li class:list={{ gate: st.gate }}>
+            <span class="n mono">{i + 1}</span>
+            <span>
+              <b class="mono">{st.key}</b> {st.text}
+            </span>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+
+  <div class="bottom">
+    <figure class="chart">
+      <figcaption>
+        <span class="t">Output grows. So does the bill.</span>
+        <span class="key mono">
+          <span><i class="k-bar"></i>output per engineer</span>
+          <span><i class="k-line"></i>AI compute cost</span>
+          <span><i class="k-zone"></i>safe envelope</span>
+        </span>
+      </figcaption>
+      <div class="plot">
+        <div class="bars">
+          {
+            sessions.map((s) => (
+              <div class:list={['bar', { healthy: s.healthy }]} data-bar={s.n}>
+                <span class="v mono">{s.m}×</span>
+                <span class="fill" style={`--h: ${(s.m / maxCurve) * 100}%`} />
+              </div>
+            ))
+          }
+        </div>
+        <svg class="cost-line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <polyline points={costPoints} />
+        </svg>
+      </div>
+      <div class="xaxis mono">
+        {sessions.map((s) => <span>{s.n}</span>)}
+      </div>
+      <p class="xlabel mono">AI agent sessions per engineer · 1× = one developer without AI</p>
+      <p class="note">{harness.note}</p>
+      <div class="corner">
+        <svg viewBox="0 0 120 64" aria-hidden="true">
+          <path class="upper" d="M4 6 C 50 10, 86 26, 116 34" />
+          <path class="lower" d="M4 58 C 50 54, 86 42, 116 34" />
+          <path class="band" d="M4 6 C 50 10, 86 26, 116 34 C 86 42, 50 54, 4 58 Z" />
+          <circle cx="116" cy="34" r="3" />
+        </svg>
+        <p class="limits mono"><span class="hi">too many sessions → budget, compute and review run out</span><span class="lo">too few → you pay for capacity you don't use</span></p>
+        <div>
+          <h4 class="mono">The <span class="term" tabindex="0" aria-describedby="cc-def-2">coffin corner<span class="tip" role="tooltip" id="cc-def-2"><b>Coffin corner</b> (aviation): the altitude where an aircraft's slowest safe speed and its fastest safe speed meet, leaving almost no margin for error.<span class="tip-here"><b>Here:</b> the point where adding AI agent sessions stops paying off. Too few waste the budget and compute you have; too many outrun them, and work starts to queue.</span></span></span> of agentic AI</h4>
+          <p>
+            Pilots know it: the higher you fly, the narrower the gap between too slow and too fast. Agents work the
+            same way. Too few sessions wastes the compute and budget you pay for; too many outruns them, and the work
+            queues up. The safe envelope narrows as you scale, and only more budget, compute and solid foundations widen
+            it.
+          </p>
+          <p class="sweet">
+            Where I'd start: <strong>one engineer orchestrating {healthyMin} to {healthyMax} agent sessions</strong>,
+            on top of solid CI/CD, tests and guardrails.
+          </p>
+        </div>
+      </div>
+    </figure>
+
+    <div class="risks">
+      <h3>What nobody tells you</h3>
+      <ul>
+        {
+          harness.risks.map((r) => (
+            <li>
+              <b class="mono">{r.key}/</b>
+              <span>{r.text}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</section>
+
+<script>
+  const sim = document.querySelector<HTMLElement>('[data-sim]');
+  if (sim) {
+    const SPRINT_MS = 28_000; // a 14-day sprint compressed to 28 seconds
+    const DAY_MS = SPRINT_MS / 14;
+    const STAGES = 8;
+    const GATES = new Set([1, 6]); // plan, merge
+    const before = Number(sim.dataset.before);
+    const curve: number[] = JSON.parse(sim.dataset.curve ?? '[]');
+    const healthyMax = Number(sim.dataset.healthyMax);
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const $ = <T extends HTMLElement>(sel: string) => sim.querySelector<T>(sel)!;
+    const rows = [...sim.querySelectorAll<HTMLElement>('[data-row]')];
+    const bars = [...document.querySelectorAll<HTMLElement>('[data-bar]')];
+    const human = $('[data-human]');
+    const humanLabel = $('[data-human-label]');
+    const laneNote = $('[data-lane-note]');
+    const dayEl = $('[data-day]');
+    const closedEl = $('[data-closed]');
+    const paceEl = $('[data-pace]');
+    const multiEl = $('[data-multi]');
+    const costEl = $('[data-cost]');
+    const warn = $('[data-warn]');
+    const input = $<HTMLInputElement>('[data-sessions-input]');
+    const out = $('[data-sessions-out]');
+    const slider = $('[data-slider]');
+    const playBtn = $<HTMLButtonElement>('[data-play]');
+    const modeBtns = [...sim.querySelectorAll<HTMLButtonElement>('[data-mode]')];
+    const viewBtns = [...sim.querySelectorAll<HTMLButtonElement>('[data-view]')];
+    const stage = $('.stage');
+    const d3 = $('[data-d3]');
+    let d3Api: import('../lib/delivery3d').DeliveryApi | null | undefined;
+    let d3Loading = false;
+    const small = window.matchMedia('(max-width: 700px)');
+
+    let mode: 'before' | 'after' = 'after';
+    let sessions = Number(input.value);
+    let playing = !reduce;
+    let visible = false;
+    let day = 1;
+    let closed = 0;
+    let nextId = 101;
+    let generation = 0;
+    let waiting = 0;
+    let pending: (() => void)[] = [];
+
+    const lanes = () => (mode === 'before' ? 1 : sessions);
+    const multiplier = () => (mode === 'before' ? 1 : curve[sessions - 1]);
+    const pace = () => Math.round(before * multiplier());
+
+    // Timers re-check the generation (stale after a reset) and park while paused or off-screen.
+    const later = (gen: number, ms: number, fn: () => void) =>
+      window.setTimeout(() => {
+        if (gen !== generation) return;
+        if (playing && visible) fn();
+        else pending.push(fn);
+      }, ms);
+    const flush = () => {
+      const queued = pending;
+      pending = [];
+      queued.forEach((fn) => fn());
+    };
+
+    const setCol = (t: HTMLElement, col: number, snap = false) => {
+      if (snap) t.classList.add('snap');
+      t.style.setProperty('--col', String(col));
+      if (snap) {
+        void t.offsetWidth;
+        t.classList.remove('snap');
+      }
+    };
+
+    // One ticket's trip through the lifecycle; gates wait for the human.
+    const runRow = (row: HTMLElement, gen: number) => {
+      const cycle = SPRINT_MS / (pace() / lanes());
+      const step = (cycle * 0.8) / (STAGES - 1);
+      const gateWait = (cycle * 0.2) / GATES.size;
+      const t = row.querySelector<HTMLElement>('[data-ticket]')!;
+      t.textContent = `#${nextId++}`;
+      setCol(t, 0, true);
+      const move = (col: number) => {
+        if (col >= STAGES) {
+          closed += 1;
+          closedEl.textContent = String(closed);
+          later(gen, 120, () => runRow(row, gen));
+          return;
+        }
+        setCol(t, col);
+        if (GATES.has(col)) {
+          t.classList.add('wait');
+          waiting += 1;
+          human.classList.add('busy');
+          later(gen, step + gateWait, () => {
+            t.classList.remove('wait');
+            waiting -= 1;
+            if (waiting <= 0) human.classList.remove('busy');
+            move(col + 1);
+          });
+        } else {
+          later(gen, step, () => move(col + 1));
+        }
+      };
+      later(gen, step * 0.5, () => move(1));
+    };
+
+    const resetSprint = () => {
+      day = 1;
+      closed = 0;
+      dayEl.textContent = '1';
+      closedEl.textContent = '0';
+    };
+
+    const render = () => {
+      const isBefore = mode === 'before';
+      sim.classList.toggle('is-before', isBefore);
+      slider.hidden = isBefore;
+      warn.hidden = isBefore || sessions <= healthyMax;
+      humanLabel.textContent = isBefore ? 'peer reviewer' : 'you · orchestrator';
+      const view3d = !d3.hidden && !small.matches;
+      laneNote.textContent = isBefore
+        ? view3d
+          ? 'One developer carries each card through every step by hand, one at a time. Pink cards wait for a peer reviewer.'
+          : 'One developer takes each ticket through every step by hand, one at a time. Pink steps wait for a reviewer.'
+        : view3d
+          ? 'The orchestrator hands each card to an AI agent session; the session plans, codes, tests and reviews. Pink cards wait for you: every plan and every merge. Add sessions and watch where the work piles up.'
+          : 'Each lane is one AI agent session taking a ticket from the board all the way to production. Pink steps wait for a human.';
+      d3Api?.setState(mode, sessions);
+      paceEl.textContent = String(pace());
+      multiEl.textContent = `${multiplier()}×`;
+      costEl.textContent = isBefore ? 'none' : `grows with each session (${sessions}×)`;
+      bars.forEach((b) => b.classList.toggle('current', !isBefore && Number(b.dataset.bar) === sessions));
+    };
+
+    const start = () => {
+      generation += 1;
+      pending = [];
+      waiting = 0;
+      human.classList.remove('busy');
+      const gen = generation;
+      render();
+      resetSprint();
+      rows.forEach((r, i) => {
+        const on = i < lanes();
+        r.classList.toggle('off', !on);
+        r.querySelector<HTMLElement>('[data-who]')!.textContent = mode === 'before' ? 'developer' : `agent ${i + 1}`;
+        const t = r.querySelector<HTMLElement>('[data-ticket]')!;
+        t.classList.remove('wait');
+        setCol(t, 0, true);
+        // Stagger the lanes so the board looks like real parallel work.
+        if (on && !reduce) later(gen, (i * SPRINT_MS) / pace(), () => runRow(r, gen));
+      });
+      if (reduce) {
+        closedEl.textContent = String(pace());
+        dayEl.textContent = '14';
+      }
+    };
+
+    // The 3D view is desktop-only and loads three.js on first use; phones always get the board.
+    const show3d = (on: boolean) => {
+      const use = on && !small.matches && d3Api !== null;
+      viewBtns.forEach((x) => x.setAttribute('aria-pressed', String((x.dataset.view === '3d') === use)));
+      stage.hidden = use;
+      d3.hidden = !use;
+      if (use && d3Api === undefined && !d3Loading) {
+        d3Loading = true;
+        import('../lib/delivery3d').then(({ mountDelivery }) => {
+          d3Api = mountDelivery(d3, Number(input.max));
+          if (!d3Api) {
+            show3d(false);
+            return;
+          }
+          d3Api.setState(mode, sessions);
+          d3Api.setPlaying(playing);
+        });
+      }
+      render();
+    };
+    viewBtns.forEach((b) => b.addEventListener('click', () => show3d(b.dataset.view === '3d')));
+    modeBtns.forEach((b) =>
+      b.addEventListener('click', () => {
+        mode = b.dataset.mode as 'before' | 'after';
+        modeBtns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        start();
+      }),
+    );
+    input.addEventListener('input', () => {
+      sessions = Number(input.value);
+      out.textContent = input.value;
+      start();
+    });
+    playBtn.addEventListener('click', () => {
+      playing = !playing;
+      playBtn.setAttribute('aria-pressed', String(playing));
+      playBtn.textContent = playing ? 'pause' : 'play';
+      d3Api?.setPlaying(playing);
+      if (playing) flush();
+    });
+    // Restart: back to day 1 with every ticket at the start of the board (and playing).
+    $<HTMLButtonElement>('[data-restart]').addEventListener('click', () => {
+      playing = !reduce;
+      playBtn.setAttribute('aria-pressed', String(playing));
+      playBtn.textContent = 'pause';
+      d3Api?.setPlaying(playing);
+      d3Api?.restart();
+      start();
+    });
+
+    if (reduce) playBtn.hidden = true;
+    else
+      window.setInterval(() => {
+        if (!playing || !visible) return;
+        day += 1;
+        if (day > 14) resetSprint();
+        else dayEl.textContent = String(day);
+      }, DAY_MS);
+
+    small.addEventListener('change', () => show3d(!small.matches));
+    new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      if (visible) flush();
+    }).observe(sim);
+
+    start();
+    show3d(!small.matches);
+  }
+</script>
+
+<style>
+  .harness {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+  .sim {
+    padding: 24px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: rgba(14, 30, 36, 0.55);
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .eyebrow-sm {
+    margin: 0;
+    font-size: 13px;
+    color: var(--pink);
+  }
+  .invite {
+    margin: -8px 0 0;
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  /* Scenario picker */
+  .scenarios {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .scenario {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
+    color: var(--text-soft);
+    text-align: left;
+    font: inherit;
+    cursor: pointer;
+    transition:
+      border-color 0.2s,
+      background 0.2s;
+  }
+  .scenario:hover {
+    border-color: #2f5561;
+  }
+  .scenario[aria-pressed='true'] {
+    border-color: var(--cyan);
+    background: rgba(79, 214, 196, 0.08);
+  }
+  .s-label {
+    font-family: var(--font-display);
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .scenario[aria-pressed='true'] .s-label {
+    color: var(--cyan);
+  }
+  .s-detail {
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 20px;
+  }
+  .slider {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .slider[hidden],
+  .warn[hidden] {
+    display: none;
+  }
+  .slider input {
+    width: 160px;
+    accent-color: var(--cyan);
+  }
+  .slider output {
+    min-width: 2ch;
+    color: var(--text);
+    font-weight: 700;
+  }
+  .warn {
+    flex: 1 1 260px;
+    margin: 0;
+    font-size: 13px;
+    color: var(--amber);
+  }
+  .views {
+    display: inline-flex;
+    padding: 3px;
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    background: var(--bg);
+  }
+  .views button {
+    border: 0;
+    border-radius: 999px;
+    padding: 6px 12px;
+    font: inherit;
+    font-size: 12px;
+    color: var(--muted);
+    background: transparent;
+    cursor: pointer;
+  }
+  .views button[aria-pressed='true'] {
+    background: var(--surface-2);
+    color: var(--text);
+    box-shadow: inset 0 0 0 1px var(--border-strong);
+  }
+  .views button:focus-visible {
+    outline: 2px solid var(--cyan);
+    outline-offset: 2px;
+  }
+  .stage[hidden] {
+    display: none;
+  }
+  .buttons {
+    margin-left: auto;
+    display: flex;
+    gap: 8px;
+  }
+  .play {
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-2);
+    color: var(--text-soft);
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .scenario:focus-visible,
+  .play:focus-visible,
+  .slider input:focus-visible {
+    outline: 2px solid var(--cyan);
+    outline-offset: 2px;
+  }
+
+  .readout {
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .readout div {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 2px;
+  }
+  .readout dt {
+    font-size: 13px;
+    color: var(--dim);
+  }
+  .readout dd {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+  .readout .multi dd {
+    color: var(--pink);
+  }
+  .readout .cost dd {
+    font-size: 14px;
+    font-weight: 500;
+    padding-top: 10px;
+    color: var(--amber);
+  }
+
+  /* 3D board. The tilt shortens it visually but not in layout, hence the negative margin. */
+  .stage {
+    perspective: 1500px;
+    padding: 60px 8px 8px;
+    margin-bottom: -40px;
+    overflow: hidden;
+  }
+  .is-before .stage {
+    margin-bottom: -4px;
+  }
+  .board {
+    --gap: 6px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    padding: 16px;
+    border-radius: 16px;
+    border: 1px solid var(--border-strong);
+    background:
+      linear-gradient(180deg, rgba(79, 214, 196, 0.05), transparent 40%),
+      var(--bg);
+    transform: rotateX(30deg) scale(0.92);
+    transform-origin: 50% 0%;
+    transform-style: preserve-3d;
+    box-shadow: 0 40px 80px rgb(0 0 0 / 0.55);
+  }
+  .human {
+    position: absolute;
+    top: -44px;
+    left: 50%;
+    transform: translateX(-50%) translateZ(40px);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--pink);
+    background: var(--surface);
+    font-size: 12px;
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .human .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--pink);
+  }
+  .human.busy .dot {
+    animation: ping 0.9s ease-out infinite;
+  }
+  @keyframes ping {
+    0% {
+      box-shadow: 0 0 0 0 rgb(242 122 184 / 0.7);
+    }
+    100% {
+      box-shadow: 0 0 0 10px rgb(242 122 184 / 0);
+    }
+  }
+  .cols,
+  .lane {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: var(--gap);
+  }
+  .cols {
+    margin-left: 74px;
+  }
+  .col {
+    font-size: 11px;
+    color: var(--muted);
+    text-align: center;
+    white-space: nowrap;
+  }
+  .col b {
+    color: var(--dim);
+    font-weight: 500;
+  }
+  .col.gate {
+    color: var(--pink);
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .row.off {
+    display: none;
+  }
+  .who {
+    flex: none;
+    width: 66px;
+    font-size: 11px;
+    color: var(--muted);
+    text-align: right;
+  }
+  .lane {
+    position: relative;
+    flex: 1;
+    height: 32px;
+  }
+  .slot {
+    border-radius: 7px;
+    background: rgba(23, 50, 59, 0.45);
+  }
+  .slot.gate {
+    background: rgba(242, 122, 184, 0.08);
+    box-shadow: inset 0 0 0 1px rgba(242, 122, 184, 0.3);
+  }
+  .ticket {
+    --col: 0;
+    position: absolute;
+    top: 3px;
+    left: 0;
+    width: calc((100% - 7 * var(--gap)) / 8);
+    height: 26px;
+    display: grid;
+    place-items: center;
+    border-radius: 6px;
+    border: 1px solid var(--cyan);
+    background: #12313a;
+    color: var(--text);
+    font-size: 10px;
+    transform: translateX(calc(var(--col) * (100% + var(--gap)))) translateZ(8px);
+    transition:
+      transform 0.4s cubic-bezier(0.3, 0.8, 0.3, 1),
+      border-color 0.2s;
+    box-shadow: 0 6px 12px rgb(0 0 0 / 0.45);
+  }
+  .ticket.snap {
+    transition: none;
+  }
+  .ticket.wait {
+    border-color: var(--pink);
+  }
+  .lane-note {
+    margin: 0;
+    font-size: 14px;
+    color: var(--text-soft);
+  }
+  .steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px 16px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .steps li {
+    display: flex;
+    gap: 8px;
+  }
+  .steps .n {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 1px solid var(--border-strong);
+    font-size: 11px;
+    color: var(--text-soft);
+  }
+  .steps li.gate .n {
+    border-color: var(--pink);
+    color: var(--pink);
+  }
+  .steps b {
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  /* Chart + risks */
+  .bottom {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: 16px;
+  }
+  .chart,
+  .risks {
+    margin: 0;
+    padding: 22px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: rgba(14, 30, 36, 0.55);
+  }
+  .chart {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .chart figcaption {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .t {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    font-size: 12px;
+    color: var(--dim);
+  }
+  .key span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .k-bar {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    background: var(--cyan);
+  }
+  .k-line {
+    width: 18px;
+    border-top: 2px dashed var(--amber);
+  }
+  .k-zone {
+    width: 12px;
+    height: 10px;
+    border-radius: 2px;
+    background: rgba(242, 122, 184, 0.18);
+    box-shadow: inset 0 0 0 1px rgba(242, 122, 184, 0.5);
+  }
+  .plot {
+    position: relative;
+    height: 190px;
+    margin-top: 16px;
+  }
+  .bars {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 10px;
+    align-items: end;
+  }
+  .bar {
+    position: relative;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    border-radius: 8px 8px 0 0;
+  }
+  .bar.healthy {
+    background: rgba(242, 122, 184, 0.08);
+    box-shadow: inset 0 0 0 1px rgba(242, 122, 184, 0.22);
+  }
+  .fill {
+    width: 70%;
+    height: var(--h);
+    border-radius: 6px 6px 2px 2px;
+    background: linear-gradient(180deg, rgba(79, 214, 196, 0.85), rgba(79, 214, 196, 0.3));
+  }
+  .bar.current .fill {
+    background: linear-gradient(180deg, var(--cyan), rgba(79, 214, 196, 0.6));
+    box-shadow: 0 0 0 2px var(--text);
+  }
+  .v {
+    margin-bottom: 4px;
+    font-size: 11px;
+    color: var(--text-soft);
+  }
+  .cost-line {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .cost-line polyline {
+    fill: none;
+    stroke: var(--amber);
+    stroke-width: 2;
+    stroke-dasharray: 5 4;
+    vector-effect: non-scaling-stroke;
+  }
+  .xaxis {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 10px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    padding-top: 6px;
+  }
+  .xlabel,
+  .note {
+    margin: 0;
+    font-size: 12px;
+    color: var(--dim);
+  }
+  .note {
+    font-family: var(--font-sans);
+    text-wrap: pretty;
+  }
+  .risks {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .risks h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 20px;
+    color: var(--text);
+  }
+  .risks ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .risks li {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 14px;
+    color: var(--text-soft);
+  }
+  .risks li b {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--amber);
+  }
+  /* Coffin corner: two limits converging, the safe band between them. */
+  .corner {
+    margin-top: 4px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: minmax(0, 190px) minmax(0, 1fr);
+    grid-template-areas: 'fig text' 'lim text';
+    align-items: start;
+    gap: 8px 18px;
+  }
+  .corner svg {
+    grid-area: fig;
+  }
+  .corner .limits {
+    grid-area: lim;
+  }
+  .corner > div {
+    grid-area: text;
+  }
+  @media (max-width: 700px) {
+    .corner {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: 'fig' 'lim' 'text';
+    }
+  }
+  .corner svg {
+    width: 100%;
+    max-width: 260px;
+    height: auto;
+  }
+  .limits {
+    margin: -4px 0 0 !important;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 12px !important;
+  }
+  .limits .hi {
+    color: var(--amber);
+  }
+  .limits .lo {
+    color: var(--cyan);
+  }
+  .corner .band {
+    fill: rgba(242, 122, 184, 0.12);
+    stroke: none;
+  }
+  .corner .upper,
+  .corner .lower {
+    fill: none;
+    stroke-width: 1.6;
+  }
+  .corner .upper {
+    stroke: var(--amber);
+  }
+  .corner .lower {
+    stroke: var(--cyan);
+  }
+  .corner circle {
+    fill: var(--pink);
+  }
+  .corner h4 {
+    margin: 0 0 6px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--pink);
+  }
+  .corner p {
+    margin: 0;
+    font-size: 14px;
+    color: var(--text-soft);
+    text-wrap: pretty;
+  }
+  .sweet {
+    margin-top: 8px !important;
+  }
+  .sweet strong {
+    color: var(--pink);
+    font-weight: 600;
+  }
+
+  /* Definition bubble for "coffin corner": hover on desktop, tap/focus on touch. */
+  .term {
+    position: relative;
+    border-bottom: 1px dotted currentColor;
+    cursor: help;
+    outline: none;
+  }
+  .term:focus-visible {
+    outline: 2px solid var(--cyan);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+  .tip {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 10px);
+    z-index: 5;
+    width: min(280px, 80vw);
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    box-shadow: 0 12px 28px rgb(0 0 0 / 0.5);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.45;
+    color: var(--text-soft);
+    text-align: left;
+    white-space: normal;
+    opacity: 0;
+    visibility: hidden;
+    transform: translate(-50%, 4px);
+    transition:
+      opacity 0.15s,
+      transform 0.15s,
+      visibility 0.15s;
+    pointer-events: none;
+  }
+  .tip b {
+    color: var(--text);
+    font-weight: 600;
+  }
+  .tip-here {
+    display: block;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+  }
+  /* On phones, anchor the bubble to the term's left edge so it never leaves the screen. */
+  @media (max-width: 700px) {
+    .tip {
+      left: 0;
+      transform: translate(0, 4px);
+      width: min(280px, calc(100vw - 48px));
+    }
+    .harness .term:hover .tip,
+    .harness .term:focus .tip {
+      transform: translate(0, 0);
+    }
+  }
+  .term:hover .tip,
+  .term:focus .tip {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0);
+  }
+
+  @media (max-width: 1000px) {
+    .bottom {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .readout {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .steps {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 700px) {
+    .sim {
+      padding: 16px;
+    }
+    /* The 3D view is desktop-only: phones always get the board. */
+    .views {
+      display: none;
+    }
+    .stage[hidden] {
+      display: block;
+    }
+    .scenarios {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .readout {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .readout dd {
+      font-size: 22px;
+    }
+    .stage,
+    .is-before .stage {
+      margin-bottom: 0;
+    }
+    .board {
+      --gap: 3px;
+      transform: rotateX(16deg) scale(0.96);
+      padding: 10px;
+    }
+    .who {
+      width: 44px;
+      font-size: 9px;
+    }
+    .cols {
+      margin-left: 52px;
+    }
+    .col {
+      font-size: 0;
+    }
+    .col b {
+      font-size: 10px;
+    }
+    .ticket {
+      font-size: 0;
+    }
+    .buttons {
+      margin-left: 0;
+    }
+    .steps {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .bars,
+    .xaxis {
+      gap: 4px;
+    }
+    .v {
+      font-size: 9px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ticket {
+      transition: none;
+    }
+    .human.busy .dot {
+      animation: none;
+    }
+  }
+</style>

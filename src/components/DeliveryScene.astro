@@ -1,0 +1,311 @@
+---
+// 3D view of the delivery lifecycle (WebGL, three.js). The scene itself lives in src/lib/delivery3d.ts
+// and is loaded only when this view is shown on a wide screen; phones keep the board view.
+---
+
+<div class="d3" data-d3 hidden>
+<div class="d3-stage" data-d3-stage>
+  <canvas
+    aria-label="3D simulation of a sprint: an orchestrator hands cards to agent sessions, a person approves each plan and merge, CI/CD runs, and changes deploy to production"
+  ></canvas>
+  <div class="d3-labels" data-labels aria-hidden="true"></div>
+  <div class="d3-hud mono" role="group" aria-label="Camera views">
+    <button type="button" data-d3-view="home" aria-pressed="true">overview</button>
+    <button type="button" data-d3-view="board" aria-pressed="false">board</button>
+    <button type="button" data-d3-view="agents" aria-pressed="false">sessions</button>
+    <button type="button" data-d3-view="you" aria-pressed="false">you</button>
+    <button type="button" data-d3-view="ship" aria-pressed="false">ci/cd · prod</button>
+  </div>
+  <div class="d3-stats mono" aria-live="off">
+    <span>waiting on you <b class="pk" data-d3-q>0</b></span>
+    <span>your load <b data-d3-load>0%</b><i class="d3-meter"><i data-d3-meter></i></i></span>
+    <span>shipped <b data-d3-ship>0</b></span>
+  </div>
+  <p class="d3-warn" data-d3-warn>
+    <b>Coffin corner.</b> More sessions than one person can review: approvals queue up and reviews get rushed.
+  </p>
+  <p class="d3-hint mono">drag · zoom · double-click</p>
+  <p class="d3-fail" data-d3-fail hidden>The 3D view is not available in this browser. The board view shows the same flow.</p>
+</div>
+<aside class="d3-activity" aria-label="Activity">
+  <h3>Activity</h3>
+  <p class="sub">What is happening, in plain words.</p>
+  <ul class="d3-log" data-d3-log aria-live="off"></ul>
+</aside>
+</div>
+
+<style>
+  .d3 {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 290px;
+    gap: 14px;
+    margin: 4px 0 18px;
+  }
+  .d3-stage {
+    position: relative;
+    height: clamp(420px, 56vh, 560px);
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: radial-gradient(70% 80% at 50% 30%, #0f2a2c 0%, #081316 60%, #040a0c 100%);
+  }
+  .d3[hidden] {
+    display: none;
+  }
+  .d3-activity {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    height: clamp(420px, 56vh, 560px);
+    padding: 14px 14px 0;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: rgba(14, 30, 36, 0.6);
+  }
+  .d3-activity h3 {
+    margin: 0 0 2px;
+    font: 700 16px/1.2 var(--font-display);
+  }
+  .d3-activity .sub {
+    margin: 0 0 10px;
+    font-size: 12px;
+    color: var(--dim);
+  }
+  .d3-log {
+    flex: 1;
+    min-height: 0;
+    list-style: none;
+    margin: 0;
+    padding: 0 2px 14px 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 12.5px;
+    line-height: 1.4;
+    mask-image: linear-gradient(180deg, #000 85%, transparent);
+  }
+  .d3-log :global(li) {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr);
+    gap: 6px;
+    color: var(--text-soft);
+    animation: d3-in 0.35s ease-out;
+  }
+  .d3-log :global(.d) {
+    font: 500 10.5px var(--font-mono);
+    color: var(--dim);
+    padding-top: 2px;
+  }
+  .d3-log :global(b) {
+    font-weight: 600;
+  }
+  .d3-log :global(.ag) {
+    color: var(--cyan);
+  }
+  .d3-log :global(.or) {
+    color: #8fe8dc;
+  }
+  .d3-log :global(.hu) {
+    color: var(--pink);
+  }
+  .d3-log :global(.pr) {
+    color: var(--green);
+  }
+  @keyframes d3-in {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .d3-log :global(li) {
+      animation: none;
+    }
+  }
+  @media (max-width: 1100px) {
+    .d3 {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .d3-activity {
+      height: 260px;
+    }
+  }
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: grab;
+    touch-action: none;
+  }
+  canvas:active {
+    cursor: grabbing;
+  }
+  .d3-labels {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .d3-hud {
+    position: absolute;
+    left: 12px;
+    top: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    max-width: calc(100% - 24px);
+  }
+  .d3-hud button {
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    padding: 4px 11px;
+    font: inherit;
+    font-size: 12px;
+    color: var(--text-soft);
+    background: rgba(14, 30, 36, 0.85);
+    backdrop-filter: blur(6px);
+    cursor: pointer;
+  }
+  .d3-hud button:hover {
+    color: var(--text);
+  }
+  .d3-hud button[aria-pressed='true'] {
+    color: var(--text);
+    border-color: var(--cyan);
+    box-shadow: inset 0 -2px 0 var(--cyan);
+  }
+  .d3-hud button:focus-visible {
+    outline: 2px solid var(--cyan);
+    outline-offset: 2px;
+  }
+  .d3-stats {
+    position: absolute;
+    left: 12px;
+    bottom: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--dim);
+  }
+  .d3-stats > span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(7, 17, 20, 0.8);
+    border: 1px solid var(--border);
+  }
+  .d3-stats b {
+    color: var(--text);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+  .d3-stats b.pk {
+    color: var(--pink);
+  }
+  .d3-meter {
+    display: block;
+    width: 54px;
+    height: 5px;
+    border-radius: 3px;
+    background: #1b3640;
+    overflow: hidden;
+  }
+  .d3-meter i {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: var(--green);
+    transition: width 0.4s, background 0.4s;
+  }
+  .d3-warn {
+    position: absolute;
+    left: 50%;
+    bottom: 52px;
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: min(540px, calc(100% - 24px));
+    margin: 0;
+    padding: 8px 14px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 138, 128, 0.55);
+    background: rgba(40, 14, 16, 0.85);
+    color: #ffd6d1;
+    font-size: 13px;
+    line-height: 1.4;
+    text-align: center;
+    opacity: 0;
+    transition: opacity 0.4s;
+    pointer-events: none;
+  }
+  .d3-warn :global(b) {
+    color: var(--red);
+  }
+  .d3-warn:global(.on) {
+    opacity: 1;
+  }
+  .d3-hint {
+    position: absolute;
+    right: 12px;
+    top: 16px;
+    margin: 0;
+    font-size: 11px;
+    color: var(--dim);
+    background: rgba(7, 17, 20, 0.7);
+    padding: 4px 9px;
+    border-radius: 999px;
+  }
+  .d3-fail {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    margin: 0;
+    padding: 24px;
+    color: var(--muted);
+    text-align: center;
+  }
+  .d3-fail[hidden] {
+    display: none;
+  }
+  @media (max-width: 1240px) and (min-width: 1101px), (max-width: 760px) {
+    .d3-hint {
+      display: none;
+    }
+  }
+  /* Labels are created by script, so they need global rules (scoped under .d3). */
+  .d3 :global(.d3-lbl) {
+    position: absolute;
+    left: 0;
+    top: 0;
+    font: 500 12px var(--font-sans);
+    color: var(--text);
+    background: rgba(7, 17, 20, 0.8);
+    border: 1px solid var(--border-strong);
+    padding: 2px 8px;
+    border-radius: 6px;
+    white-space: nowrap;
+    transition: opacity 0.25s;
+  }
+  .d3 :global(.d3-lbl small) {
+    font: 500 11px var(--font-mono);
+    color: var(--muted);
+    margin-left: 6px;
+  }
+  .d3 :global(.d3-lbl.you) {
+    border-color: rgba(242, 122, 184, 0.6);
+  }
+  .d3 :global(.d3-lbl.you small) {
+    color: var(--pink);
+  }
+  .d3 :global(.d3-lbl.sm) {
+    font: 500 10.5px var(--font-mono);
+    color: var(--muted);
+    padding: 1px 6px;
+  }
+</style>

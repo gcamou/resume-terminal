@@ -1,0 +1,63 @@
+---
+import { resume } from '../data/resume';
+import SectionHeader from './SectionHeader.astro';
+---
+
+<section id="strengths" class="container section strengths" aria-labelledby="strengths-title">
+  <SectionHeader id="strengths-title" prompt="$ cat ~/what-i-bring.md" title="What I bring to a team." />
+
+  <div class="cards">
+    {
+      resume.strengths.map((s) => (
+        <article class="card reveal">
+          <h3 class="mono">{s.key}/</h3>
+          {s.paragraphs.map((p) => <p>{p}</p>)}
+        </article>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .strengths {
+    display: flex;
+    flex-direction: column;
+    gap: 36px;
+  }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
+    gap: 16px;
+  }
+  .card {
+    padding: 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  /* The first card has two paragraphs: give it the full row and set them side by side. */
+  .card:first-child {
+    grid-column: 1 / -1;
+  }
+  @media (min-width: 900px) {
+    .card:first-child {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 32px;
+    }
+    .card:first-child h3 {
+      grid-column: 1 / -1;
+    }
+  }
+  h3 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--pink);
+  }
+  p {
+    margin: 0;
+    color: var(--text-soft);
+    text-wrap: pretty;
+  }
+</style>

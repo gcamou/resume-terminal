@@ -54,8 +54,8 @@ export function runCommand(raw: string, r: Resume): CommandResult {
     case 'platform':
       return {
         lines: [
-          { text: r.platform.stages.map((s) => s.label).join(' → '), tone: 'cyan' },
-          ...r.platform.metrics.slice(0, 4).map((m) => ({ text: `${m.value}${m.suffix ?? ''}  ${m.label}`, tone: 'text' as Tone })),
+          { text: r.platform.title, tone: 'cyan' },
+          ...r.platform.capabilities.map((c) => ({ text: `${c.key.padEnd(11)} ${c.proof}`, tone: 'text' as Tone })),
           { text: 'details', tone: 'cyan', href: '#platform' },
         ],
         scrollTo: undefined,

@@ -5,17 +5,6 @@ export interface Stat {
   label: string;
 }
 
-export interface Metric {
-  value: number;
-  suffix?: string;
-  label: string;
-}
-
-export interface Stage {
-  label: string;
-  gate: boolean;
-}
-
 export interface Job {
   company: string;
   role: string;
@@ -39,6 +28,8 @@ export interface Resume {
     headline: string;
     tagline: string;
     intro: string;
+    /** Short career themes shown under the hero intro. */
+    focus: string[];
     currentRole: string;
     location: string;
     replyTime: string;
@@ -47,14 +38,29 @@ export interface Resume {
   contact: { email: string; website: string; linkedin: string; github: string };
   summary: string;
   about: string[];
+  /** Detailed strengths shown in the "What I bring" section; `key` is the card label. */
+  strengths: { key: string; paragraphs: string[] }[];
   stats: Stat[];
   platform: {
     title: string;
     intro: string;
-    stages: Stage[];
-    metrics: Metric[];
-    pillars: { title: string; text: string }[];
-    source: string;
+    /** What hiring teams look for in an AI architect, each with one piece of proof. */
+    capabilities: { key: string; text: string; proof: string }[];
+  };
+  /** Generic, anonymized model of agentic delivery shown in the "Scale your delivery" section. */
+  harness: {
+    eyebrow: string;
+    title: string;
+    intro: string;
+    scenarios: {
+      before: { label: string; detail: string; tasksPerSprint: number };
+      after: { label: string; detail: string; defaultSessions: number; maxSessions: number; healthy: number[] };
+    };
+    stages: { key: string; gate: boolean; text: string }[];
+    /** Output per engineer vs. one developer without AI, for 1..maxSessions sessions. */
+    curve: number[];
+    risks: { key: string; text: string }[];
+    note: string;
   };
   experience: Job[];
   skills: SkillGroup[];
