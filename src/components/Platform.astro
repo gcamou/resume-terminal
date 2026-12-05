@@ -1,12 +1,14 @@
 ---
 import { resume } from '../data/resume';
 import SectionHeader from './SectionHeader.astro';
+import { sectionPrompts } from '../lib/terminal';
 
 const { platform } = resume;
+const prompts = sectionPrompts(resume);
 ---
 
 <section id="platform" class="container section platform" aria-labelledby="platform-title">
-  <SectionHeader id="platform-title" prompt="$ ai --architect --to-production" title={platform.title} lead={platform.intro} />
+  <SectionHeader id="platform-title" prompt={prompts.platform} title={platform.title} lead={platform.intro} />
 
   <div class="caps">
     {

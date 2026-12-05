@@ -1,12 +1,14 @@
 ---
 import { resume } from '../data/resume';
 import SectionHeader from './SectionHeader.astro';
+import { sectionPrompts } from '../lib/terminal';
 
 const { skills, certifications, education } = resume;
+const prompts = sectionPrompts(resume);
 ---
 
 <section id="skills" class="container section skills" aria-labelledby="skills-title">
-  <SectionHeader id="skills-title" prompt="$ ls ~/skills" title="Skills & stack" />
+  <SectionHeader id="skills-title" prompt={prompts.skills} title="Skills & stack" />
 
   <div class="grid">
     {

@@ -5,15 +5,17 @@
 import { resume } from '../data/resume';
 import { askRoles } from '../data/ask';
 import SectionHeader from './SectionHeader.astro';
+import { sectionPrompts } from '../lib/terminal';
 
 const { contact } = resume;
 const first = askRoles[0];
+const prompts = sectionPrompts(resume);
 ---
 
 <section id="ask" class="container section ask" aria-labelledby="ask-title">
   <SectionHeader
     id="ask-title"
-    prompt={'$ ask gerardo "<your question>"'}
+    prompt={prompts.ask}
     title="Ask me anything about my work."
     lead="My AI twin answers from what's published on this site, in my voice, with a source for every claim. It won't guess, and it keeps clients confidential. For everything else, it hands you over to me."
   />

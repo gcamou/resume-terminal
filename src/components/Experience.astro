@@ -1,6 +1,7 @@
 ---
 import { resume } from '../data/resume';
 import SectionHeader from './SectionHeader.astro';
+import { sectionPrompts } from '../lib/terminal';
 
 // A grid of company tiles, newest first. Each tile opens a dialog with the role, what I did and
 // the stack. The dialogs' content is in the HTML (search engines and screen readers get all of it);
@@ -12,12 +13,13 @@ const jobs = resume.experience.map((job, i) => ({
   years: `${job.start.slice(-4)} – ${job.end === 'Present' ? 'now' : job.end.slice(-4)}`,
 }));
 const last = jobs.length - 1;
+const prompts = sectionPrompts(resume);
 ---
 
 <section id="experience" class="container section exp" aria-labelledby="experience-title">
   <SectionHeader
     id="experience-title"
-    prompt="$ git log --career"
+    prompt={prompts.experience}
     title="Experience"
     lead="Twenty years, newest first. Open a company to see my role, what I did and the stack I used."
   />

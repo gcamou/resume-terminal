@@ -1,5 +1,6 @@
 ---
 import { resume } from '../data/resume';
+import { sectionPrompts } from '../lib/terminal';
 
 // The form is not wired yet (phase 5: Turnstile + a sending service). On submit it says so and
 // offers the visitor's own email app with the message already filled in, so nothing typed is lost.
@@ -11,11 +12,12 @@ const reasons = [
   { id: 'project', label: 'Freelance project' },
   { id: 'hi', label: 'Just saying hi' },
 ];
+const prompts = sectionPrompts(resume);
 ---
 
 <section id="contact" class="container section contact" aria-labelledby="contact-title">
   <div class="intro reveal">
-    <p class="eyebrow">$ mail gerardo</p>
+    <p class="eyebrow">{prompts.contact}</p>
     <h2 id="contact-title" class="h2">Let's build something.</h2>
     <p class="lead">A role, a project or a technical question. I usually reply within {person.replyTime}.</p>
     <ul class="channels">

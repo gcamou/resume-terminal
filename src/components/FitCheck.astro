@@ -1,13 +1,17 @@
 ---
 // Fit check: a recruiter drops a job posting and gets an honest match against Gerardo's experience.
 // Not live yet: "Check the fit" shows an "in progress" notice and points to the contact form.
+import { resume } from '../data/resume';
 import SectionHeader from './SectionHeader.astro';
+import { sectionPrompts } from '../lib/terminal';
+
+const prompts = sectionPrompts(resume);
 ---
 
 <section id="fit" class="container section fit" aria-labelledby="fit-title">
   <SectionHeader
     id="fit-title"
-    prompt="$ gcamou fit --job <your-posting>"
+    prompt={prompts.fit}
     title="Am I a good fit for your role?"
     lead="Drop the link to your job posting, or paste the description, and get an honest match against my experience: what lines up, and where the gaps are."
   />

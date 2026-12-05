@@ -1,7 +1,9 @@
 ---
 import { resume } from '../data/resume';
+import { sectionPrompts } from '../lib/terminal';
 
 const { person, about } = resume;
+const prompts = sectionPrompts(resume);
 ---
 
 <section id="about" class="container section about" aria-labelledby="about-title">
@@ -17,7 +19,7 @@ const { person, about } = resume;
     <figcaption class="mono">~/desk — where the work happens</figcaption>
   </figure>
   <div class="text reveal">
-    <p class="eyebrow">$ cat about.md</p>
+    <p class="eyebrow">{prompts.about}</p>
     <h2 id="about-title" class="h2">An architect who never stopped writing code.</h2>
     {about.map((p) => <p class="para">{p}</p>)}
     <p class="current mono"><span>currently →</span> <strong>{person.currentRole}</strong></p>

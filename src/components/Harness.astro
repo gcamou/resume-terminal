@@ -5,6 +5,7 @@
 import { resume } from '../data/resume';
 import SectionHeader from './SectionHeader.astro';
 import DeliveryScene from './DeliveryScene.astro';
+import { sectionPrompts } from '../lib/terminal';
 
 const { harness } = resume;
 const { before, after } = harness.scenarios;
@@ -20,10 +21,11 @@ const sessions = harness.curve.map((m, i) => ({
 const costPoints = sessions
   .map((s, i) => `${((i + 0.5) / sessions.length) * 100},${100 - (s.cost / maxCurve) * 100}`)
   .join(' ');
+const prompts = sectionPrompts(resume);
 ---
 
 <section id="scale" class="container section harness" aria-labelledby="harness-title">
-  <SectionHeader id="harness-title" prompt="$ ai --scale-delivery" title={harness.title} lead={harness.intro} />
+  <SectionHeader id="harness-title" prompt={prompts.scale} title={harness.title} lead={harness.intro} />
 
   <div
     class="sim"

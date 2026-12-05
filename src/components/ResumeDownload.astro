@@ -1,7 +1,9 @@
 ---
 import { resume } from '../data/resume';
+import { sectionPrompts } from '../lib/terminal';
 
 const { resumePdf, contact } = resume;
+const prompts = sectionPrompts(resume);
 ---
 
 <section id="resume" class="container section" aria-labelledby="resume-title">
@@ -17,7 +19,7 @@ const { resumePdf, contact } = resume;
       {[80, 66].map((w) => <span class="l" style={`width:${w}%`}></span>)}
     </div>
     <div class="text">
-      <p class="eyebrow">$ curl -O gcamou.io/resume.pdf</p>
+      <p class="eyebrow">{prompts.resume}</p>
       <h2 id="resume-title" class="h2">Take the one-page version with you.</h2>
       <p class="lead">Recruiter-friendly, ATS-readable and always in sync with this site.</p>
       <div class="actions">
