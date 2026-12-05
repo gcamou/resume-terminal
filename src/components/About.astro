@@ -6,13 +6,13 @@ const lang = getLang(Astro);
 const resume = getResume(lang);
 const t = pick(lang, {
   en: {
-    alt: "Gerardo's desk: split keyboard, a 'Code is Art' mug and the books Clean Code and C# TDD",
+    alt: "Gerardo's desk: three monitors with code, a laptop and a tablet, a split keyboard, a 'Code is Art' mug and the book Clean Code",
     caption: '~/desk — where the work happens',
     title: 'An architect who never stopped writing code.',
     currently: 'currently →',
   },
   es: {
-    alt: "El escritorio de Gerardo: teclado dividido, una taza 'Code is Art' y los libros Clean Code y C# TDD",
+    alt: "El escritorio de Gerardo: tres monitores con código, una laptop y una tablet, un teclado dividido, una taza 'Code is Art' y el libro Clean Code",
     caption: '~/desk — donde pasa el trabajo',
     title: 'Un arquitecto que nunca dejó de escribir código.',
     currently: 'actualmente →',
@@ -28,8 +28,8 @@ const prompts = sectionPrompts(resume);
   <figure class="reveal">
     <img
       src="/images/desk.jpeg"
-      width="1920"
-      height="930"
+      width="1376"
+      height="768"
       loading="lazy"
       decoding="async"
       alt={t.alt}
@@ -69,9 +69,9 @@ const prompts = sectionPrompts(resume);
   img {
     width: 100%;
     height: auto;
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 3 / 2;
     object-fit: cover;
-    object-position: 30% 60%;
+    object-position: center;
     border-radius: 14px;
     border: 1px solid var(--border-strong);
     display: block;
