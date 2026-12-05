@@ -187,14 +187,18 @@
       "location": "Remote · USA",
       "start": "Jun 2026",
       "end": "Present",
-      "summary": "Designed and built from scratch an agentic delivery platform, now adopted by two organizations, where AI agents take work from ticket to merge under human-in-the-loop governance.",
+      "summary": "Designed and built from scratch an agentic delivery platform where AI agents take work from ticket to merge under human-in-the-loop governance.",
       "highlights": [
-        "Designed and built from scratch an agentic software-delivery platform (33 skills, 58 releases in 4 months), now adopted by two organizations.",
+        "Designed and built from scratch an agentic software-delivery platform (33 skills, 58 releases in 4 months): planning, spec, implementation, pull request, code review, browser QA and merge.",
         "Engineered human-in-the-loop governance: agents block merges only after 90%+ agreement with human reviewers; exceeded it with 184/184 independent reviews and promoted 4 agents to merge-blocking gates.",
         "Built compliance into the pipeline with security (SOC 2 / ISO 27001), privacy (GDPR / LGPD / CCPA) and accessibility (WCAG 2.1 AA / Section 508) review agents, delivering for U.S. public-sector digital platforms.",
         "Automated end-to-end QA with agents that drive a real browser (Playwright); tamper-evident telemetry across 350 agent verdicts and 54 issues.",
         "Lead a 7-person distributed team (US and Pakistan); own the platform architecture and direct releases."
-      ]
+      ],
+      "industry": "U.S. public-sector digital platforms",
+      "lead": "I lead the architecture of an agentic delivery platform where AI agents ship code under human-in-the-loop governance, and the team that builds it.",
+      "logo": { "src": "/images/logos/base22.svg", "alt": "Base22" },
+      "stack": ["Claude Code", "MCP", "Agent skills", "LLM-as-judge evals", "Playwright", "Git worktrees", "GitHub", "GitLab", "Jira"]
     },
     {
       "company": "Technologia Corporation",
@@ -202,14 +206,17 @@
       "location": "Peoria, Arizona",
       "start": "Jun 2022",
       "end": "Jun 2026",
-      "summary": "Lead architect for a credit union software suite, including the flagship SafireIQ platform, serving 300+ credit unions.",
+      "summary": "Lead architect and hands-on engineer for a credit union software suite, including the flagship SafireIQ platform, on-prem and on Azure.",
       "highlights": [
         "Transformed delivery from 1–2 releases a year with manual per-customer deployments to CI/CD with ~15-minute builds and releases in under an hour.",
         "Led modernization from a legacy monolith toward REST APIs and a SaaS-aligned architecture, reaching ~80% migration to Azure.",
         "Shipped production AI features: a RAG-based expert agent plus assistant and notification modules on Azure OpenAI / OpenAI with prompt guardrails.",
         "Owned third-party integrations, including BillerIQ payment processing, LexisNexis and nsoftware.",
         "Managed and mentored a 10-person distributed team in Pakistan."
-      ]
+      ],
+      "industry": "Credit-union software",
+      "logo": { "src": "/images/logos/technologia.png", "alt": "Technologia Corporation" },
+      "stack": ["C#", ".NET 8", ".NET Framework 4.7.2", "ASP.NET MVC", "WCF", "SignalR", "SQL Server / EF", "Azure", "Azure DevOps", "GitHub Actions", "Azure OpenAI"]
     },
     {
       "company": "Tech Mahindra",
@@ -219,9 +226,12 @@
       "end": "Jun 2022",
       "summary": "Designed a multi-country integration architecture across Brazil, Colombia, Panama and Mexico on Azure, REST, SOAP and Kafka, through to the first UAT handoff.",
       "highlights": [
-        "Designed a multi-country integration architecture connecting partners for quoting and endorsements on Azure, REST, SOAP and Kafka.",
-        "Produced C4 architecture artifacts and joined sprint governance with executive stakeholders in Atlanta."
-      ]
+        "Designed an integration architecture connecting partners for quoting and endorsements across four countries.",
+        "Produced C4 architecture artifacts and joined sprint governance with executive stakeholders in Atlanta, bringing the program to its first UAT and demo handoff."
+      ],
+      "industry": "Insurance",
+      "logo": { "src": "/images/logos/tech-mahindra.svg", "alt": "Tech Mahindra" },
+      "stack": ["Azure", "REST", "SOAP", "Kafka", "C4 model"]
     },
     {
       "company": "Arte Digital",
@@ -231,10 +241,16 @@
       "end": "Oct 2021",
       "summary": "Led the modernization of two CRMs with Onion Architecture, TDD and SOLID (~3× throughput) and cut deployments for 350+ customers from a month to under an hour.",
       "highlights": [
+        "Architect and technical lead for two CRMs: admissions and lead management, and compliance-driven document management.",
         "Led a full modernization with Onion Architecture, TDD and SOLID, improving team throughput by about 3×.",
         "Automated deployments for 350+ customers, from ~1 month of manual work to under an hour with CI/CD (Octopus Deploy).",
+        "Built workflow automation with Azure Functions / Durable Functions and Twilio SMS callbacks.",
         "Managed 6 developers plus UX and QA while staying hands-on."
-      ]
+      ],
+      "industry": "Education SaaS",
+      "note": "now Creative Software International",
+      "logo": { "src": "/images/logos/creative-software.png", "alt": "Creative Software International, formerly Arte Digital" },
+      "stack": ["Onion Architecture", "TDD", "SOLID", "Octopus Deploy", "Azure Functions", "Durable Functions", "Twilio"]
     },
     {
       "company": "Hexaware",
@@ -246,8 +262,11 @@
       "highlights": [
         "Delivered React and TypeScript web applications with Storybook and Material UI on a microservice platform.",
         "Built reusable security components (2FA, JWT), tuned SQL performance and introduced caching.",
-        "Led an engagement with an ~8-person team in Poland."
-      ]
+        "Led an engagement with an ~8-person team in Poland (QA, backend, UI/UX)."
+      ],
+      "industry": "Professional services",
+      "logo": { "src": "/images/logos/hexaware.svg", "alt": "Hexaware" },
+      "stack": ["React", "TypeScript", "Storybook", "Material UI", "Microservices", "JWT / 2FA", "SQL"]
     },
     {
       "company": "FAMA",
@@ -257,9 +276,14 @@
       "end": "Mar 2019",
       "summary": "Owned the control software for glass-forming machines: SCADA over OPC UA for PLC- and servo-driven equipment, two teams, an R&D budget of ~MXN 8M + ~USD 500K and rollouts to three plants.",
       "highlights": [
-        "Built SCADA integrating PLC-driven equipment over OPC UA with ICONICS Genesis64 + Hyper Historian.",
-        "Led two teams (5 + 4 engineers) and managed an R&D budget of ~MXN 8M + ~USD 500K."
-      ]
+        "Owned the software platform for Individual Section (IS) glass-forming machines, with SCADA and cloud enablement.",
+        "Built SCADA that integrates PLC-driven equipment over OPC UA, with historization, real-time dashboards and alerts on unplanned stops.",
+        "Led two teams (5 + 4 engineers) and managed an R&D budget of ~MXN 8M + ~USD 500K.",
+        "Deployed to plants in Toluca, Querétaro and Guadalajara."
+      ],
+      "industry": "Manufacturing · glass-forming machinery",
+      "logo": { "src": "/images/logos/fama.png", "alt": "FAMA by Vitro", "onBlue": true },
+      "stack": ["SCADA", "OPC UA", "ICONICS Genesis64", "Hyper Historian", "PLC integration"]
     },
     {
       "company": "Earlier",
@@ -268,7 +292,15 @@
       "start": "2005",
       "end": "2016",
       "summary": "Consultancy work for OXXO (15,000+ stores; daily close from 3h to 1h), ABA Seguros / Chubb, Carrier and others.",
-      "highlights": []
+      "highlights": [
+        "Intellego, for OXXO: XPOS for 15,000+ stores; cut the daily close from 3 hours to 1.",
+        "E-Software and Sahuro Consulting Group, for ABA Seguros / Chubb.",
+        "CDSI de México, for Carrier.",
+        "Sorteo Tec and Pacific Soft."
+      ],
+      "industry": "Retail · insurance · manufacturing · lottery",
+      "lead": "Eleven years through consultancies, growing from developer to architect.",
+      "stack": [".NET"]
     }
   ],
   "skills": [

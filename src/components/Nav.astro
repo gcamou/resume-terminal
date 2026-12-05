@@ -4,10 +4,14 @@ import Logo from './Logo.astro';
 
 const links = [
   { href: '#about', label: 'About' },
+  { href: '#strengths', label: 'What I bring' },
   { href: '#platform', label: 'AI architecture' },
+  { href: '#scale', label: 'Agentic delivery' },
+  { href: '#ask', label: 'Ask me' },
   { href: '#experience', label: 'Experience' },
   { href: '#skills', label: 'Skills' },
   { href: '#resume', label: 'Resume' },
+  { href: '#fit', label: 'Fit check' },
   { href: '#contact', label: 'Contact' },
 ];
 ---
@@ -58,5 +62,19 @@ const links = [
   }
   ul a:hover {
     color: var(--text);
+  }
+  /* Small laptops: tighten so all ten links stay on one row next to the brand. */
+  @media (max-width: 1219px) {
+    ul {
+      gap: 8px 18px;
+      font-size: 14px;
+    }
+  }
+  /* Below ~1080px ten links would wrap into a block of rows, so the dock at the bottom
+     (section dots, step buttons and the ⌘K section list) takes over navigation. */
+  @media (max-width: 1079px) {
+    nav {
+      display: none;
+    }
   }
 </style>

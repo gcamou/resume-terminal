@@ -7,6 +7,8 @@ import About from '../components/About.astro';
 import Strengths from '../components/Strengths.astro';
 import Platform from '../components/Platform.astro';
 import Harness from '../components/Harness.astro';
+import Ask from '../components/Ask.astro';
+import FitCheck from '../components/FitCheck.astro';
 import Experience from '../components/Experience.astro';
 import Skills from '../components/Skills.astro';
 import ResumeDownload from '../components/ResumeDownload.astro';
@@ -19,15 +21,19 @@ import SectionDock from '../components/SectionDock.astro';
   <div class="page">
     <Nav />
     <main>
-      <Hero />
-      <Stats />
+      <div class="fold">
+        <Hero />
+        <Stats />
+      </div>
       <About />
       <Strengths />
       <Platform />
       <Harness />
+      <Ask />
       <Experience />
       <Skills />
       <ResumeDownload />
+      <FitCheck />
       <Contact />
     </main>
     <Footer />
@@ -41,5 +47,19 @@ import SectionDock from '../components/SectionDock.astro';
     background-color: var(--bg);
     background-image: radial-gradient(rgba(79, 214, 196, 0.09) 1px, transparent 1px);
     background-size: 28px 28px;
+  }
+  /* On desktop the first screen (nav + hero + stats) fills the window exactly, so the next
+     section never peeks in half-cut. --zoom undoes the large-monitor page zoom on svh. */
+  @media (min-width: 1024px) and (min-height: 640px) {
+    .fold {
+      min-height: calc(100svh / var(--zoom, 1) - var(--nav-h));
+      display: flex;
+      flex-direction: column;
+    }
+    .fold > :global(.hero) {
+      flex: 1;
+      align-content: center;
+      padding-bottom: 24px;
+    }
   }
 </style>

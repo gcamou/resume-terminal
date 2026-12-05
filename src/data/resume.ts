@@ -13,6 +13,16 @@ export interface Job {
   end: string;
   summary: string;
   highlights: string[];
+  /** Site only: the sector the work served (client names are never shown). */
+  industry?: string;
+  /** Site only: technologies named for this role. */
+  stack?: string[];
+  /** Site only: official logo; `onBlue` sets it on the brand's blue tile instead of the light plate. */
+  logo?: { src: string; alt: string; onBlue?: boolean };
+  /** Site only: a later name for the company, shown next to it. */
+  note?: string;
+  /** Site only: replaces `summary` in the Experience panel. */
+  lead?: string;
 }
 
 export interface SkillGroup {

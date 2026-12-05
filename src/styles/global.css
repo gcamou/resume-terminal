@@ -9,6 +9,19 @@
   padding-block: 88px 56px;
 }
 
+/* Desktop: every section takes at least one full screen, with its content centred, so the next
+   section's heading never peeks in half-cut (or under the dock) when you land on a section.
+   Taller sections just grow. --zoom undoes the large-monitor page zoom on svh. */
+@media (min-width: 1024px) and (min-height: 640px) {
+  .section {
+    min-height: calc(100svh / var(--zoom, 1));
+    /* Bottom keeps clear of the floating dock (about 90px tall with its margin). */
+    padding-block: clamp(56px, 8svh, 96px) clamp(88px, 9svh, 104px);
+    justify-content: center;
+    align-content: center;
+  }
+}
+
 .eyebrow {
   margin: 0;
   font-family: var(--font-mono);
@@ -48,8 +61,11 @@
   gap: 10px;
   min-height: 48px;
   padding: 0 22px;
+  border: 0;
   border-radius: 10px;
+  font: inherit;
   font-weight: 600;
+  cursor: pointer;
   text-decoration: none;
   transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s, color 0.15s;
 }
@@ -66,6 +82,7 @@
 }
 
 .btn-ghost {
+  background: transparent;
   border: 1px solid #2a4650;
   color: var(--text-soft);
 }

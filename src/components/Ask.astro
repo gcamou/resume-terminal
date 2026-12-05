@@ -1,0 +1,494 @@
+---
+// "Ask me": the future RAG assistant, Gerardo's AI twin. Not live yet: the suggested questions show
+// sample answers built only from published content (with citations); a typed question gets an
+// "in progress" notice and the email fallback.
+import { resume } from '../data/resume';
+import { askRoles } from '../data/ask';
+import SectionHeader from './SectionHeader.astro';
+
+const { contact } = resume;
+const first = askRoles[0];
+---
+
+<section id="ask" class="container section ask" aria-labelledby="ask-title">
+  <SectionHeader
+    id="ask-title"
+    prompt={'$ ask gerardo "<your question>"'}
+    title="Ask me anything about my work."
+    lead="My AI twin answers from what's published on this site, in my voice, with a source for every claim. It won't guess, and it keeps clients confidential. For everything else, it hands you over to me."
+  />
+
+  <div class="layout" data-ask>
+    <aside class="side">
+      <p class="mono hint">try asking, as a…</p>
+      <div class="roles" role="group" aria-label="Who is asking">
+        {
+          askRoles.map((r) => (
+            <button type="button" data-role={r.id} aria-pressed={r.id === first.id ? 'true' : 'false'}>
+              {r.label}
+            </button>
+          ))
+        }
+      </div>
+      <div class="questions">
+        {
+          askRoles.map((r) =>
+            r.answers.map((a, i) => (
+              <button
+                type="button"
+                class="q"
+                data-q={a.id}
+                data-for={r.id}
+                aria-pressed={r.id === first.id && i === 0 ? 'true' : 'false'}
+                hidden={r.id !== first.id}
+              >
+                {a.question}
+              </button>
+            )),
+          )
+        }
+      </div>
+      <div class="scope card">
+        <p class="mono ok">✓ answers from</p>
+        <p>About · What I bring · AI architecture · Scale your delivery · Experience · Skills · Resume</p>
+        <p class="mono no">✕ won't answer</p>
+        <p>Client names · salary or rates · anything not on this site · questions about other people</p>
+      </div>
+    </aside>
+
+    <div class="chat">
+      <div class="bar">
+        <span class="dot r" aria-hidden="true"></span>
+        <span class="dot y" aria-hidden="true"></span>
+        <span class="dot g" aria-hidden="true"></span>
+        <span class="mono title">gcamou ~ ask · AI twin</span>
+        <span class="mono badge">in progress · preview</span>
+      </div>
+
+      <div class="log" aria-live="polite">
+        {
+          askRoles.map((r) =>
+            r.answers.map((a, i) => (
+              <div class="turn" data-answer={a.id} hidden={!(r.id === first.id && i === 0)}>
+                <p class="you">{a.question}</p>
+                <div class="reply">
+                  <span class="avatar mono" aria-hidden="true">[g]</span>
+                  <div class="body">
+                    <p class="meta mono">
+                      Gerardo · AI twin · {a.sources.length} {a.sources.length === 1 ? 'source' : 'sources'}
+                    </p>
+                    {a.refusal && <p class="guard mono">guardrail · client names stay private</p>}
+                    <p class="text">
+                      {a.answer.map((p) => (typeof p === 'number' ? <sup class="cite mono">[{p}]</sup> : p))}
+                    </p>
+                    <ul class="sources">
+                      {a.sources.map((s, n) => (
+                        <li>
+                          <a href={s.href}>
+                            <span class="mono">
+                              [{n + 1}] {s.where}
+                            </span>
+                            <span>{s.title}</span>
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            )),
+          )
+        }
+
+        <div class="turn" data-pending hidden>
+          <p class="you" data-pending-text></p>
+          <div class="progress" role="status">
+            <p class="mono tag">▲ in progress</p>
+            <p>I'm still building my AI twin, so it can't answer new questions yet.</p>
+            <p class="muted">
+              The examples on the left show how it will answer. Or write to me at <a href={`mailto:${contact.email}`}
+                >{contact.email}</a
+              >.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <form class="ask-form" data-ask-form>
+        <label for="ask-input" class="visually-hidden">Your question</label>
+        <span class="mono caret" aria-hidden="true">❯</span>
+        <input id="ask-input" type="text" autocomplete="off" placeholder="Ask about projects, teams, stack, industries…" />
+        <button type="submit" class="btn btn-primary">Ask</button>
+      </form>
+      <p class="foot">
+        AI answers from gcamou.io only and can be incomplete. Verify anything important with me.
+      </p>
+    </div>
+  </div>
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-ask]');
+  if (root) {
+    const roles = [...root.querySelectorAll<HTMLButtonElement>('[data-role]')];
+    const qs = [...root.querySelectorAll<HTMLButtonElement>('[data-q]')];
+    const answers = [...root.querySelectorAll<HTMLElement>('[data-answer]')];
+    const pending = root.querySelector<HTMLElement>('[data-pending]')!;
+    const pendingText = root.querySelector<HTMLElement>('[data-pending-text]')!;
+    const form = root.querySelector<HTMLFormElement>('[data-ask-form]')!;
+    const input = form.querySelector<HTMLInputElement>('input')!;
+
+    const show = (id: string) => {
+      qs.forEach((q) => q.setAttribute('aria-pressed', String(q.dataset.q === id)));
+      answers.forEach((a) => (a.hidden = a.dataset.answer !== id));
+      pending.hidden = true;
+    };
+    roles.forEach((r) =>
+      r.addEventListener('click', () => {
+        roles.forEach((x) => x.setAttribute('aria-pressed', String(x === r)));
+        const mine = qs.filter((q) => q.dataset.for === r.dataset.role);
+        qs.forEach((q) => (q.hidden = q.dataset.for !== r.dataset.role));
+        if (mine[0]) show(mine[0].dataset.q!);
+      }),
+    );
+    qs.forEach((q) => q.addEventListener('click', () => show(q.dataset.q!)));
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = input.value.trim();
+      if (!text) return;
+      pendingText.textContent = text;
+      pending.hidden = false;
+      input.value = '';
+      pending.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    });
+  }
+</script>
+
+<style>
+  .ask {
+    display: flex;
+    flex-direction: column;
+    gap: 36px;
+  }
+  .layout {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    align-items: flex-start;
+  }
+  .side {
+    flex: 1 1 360px;
+    max-width: 380px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .hint {
+    margin: 0;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .roles {
+    display: flex;
+    flex-wrap: nowrap;
+    max-width: 100%;
+    gap: 4px;
+    padding: 4px;
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    background: var(--bg);
+    align-self: flex-start;
+  }
+  .roles button {
+    min-height: 40px;
+    padding: 0 12px;
+    white-space: nowrap;
+    border: 0;
+    border-radius: 7px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--muted);
+    background: transparent;
+    cursor: pointer;
+  }
+  .roles button[aria-pressed='true'] {
+    background: #163038;
+    color: var(--text);
+  }
+  .questions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .q {
+    text-align: left;
+    min-height: 48px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border-strong);
+    background: transparent;
+    color: var(--text-soft);
+    font: inherit;
+    font-size: 15px;
+    line-height: 1.4;
+    cursor: pointer;
+  }
+  .q[hidden] {
+    display: none;
+  }
+  .q:hover {
+    border-color: var(--cyan);
+    color: var(--text);
+  }
+  .q[aria-pressed='true'] {
+    border-color: var(--cyan);
+    background: #11262c;
+    color: var(--text);
+  }
+  .roles button:focus-visible,
+  .q:focus-visible {
+    outline: 2px solid var(--cyan);
+    outline-offset: 2px;
+  }
+  .scope {
+    margin-top: 8px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 14px;
+    color: var(--text-soft);
+  }
+  .scope p {
+    margin: 0;
+  }
+  .scope .ok {
+    font-size: 13px;
+    color: var(--green);
+  }
+  .scope .no {
+    margin-top: 8px;
+    font-size: 13px;
+    color: var(--pink);
+  }
+  .chat {
+    flex: 999 1 560px;
+    min-width: 0;
+    border: 1px solid var(--border-strong);
+    border-radius: 16px;
+    background: rgba(9, 30, 36, 0.94);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    background: #0f2228;
+    border-bottom: 1px solid #16303a;
+  }
+  .dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+  }
+  .dot.r {
+    background: #ff5f57;
+  }
+  .dot.y {
+    background: #febc2e;
+  }
+  .dot.g {
+    background: #28c840;
+  }
+  .title {
+    margin-left: 6px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .badge {
+    margin-left: auto;
+    font-size: 11px;
+    color: var(--amber);
+    border: 1px solid rgba(245, 184, 90, 0.45);
+    border-radius: 999px;
+    padding: 2px 10px;
+    white-space: nowrap;
+  }
+  .log {
+    padding: 24px;
+    min-height: 400px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .turn {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .turn[hidden] {
+    display: none;
+  }
+  .you {
+    align-self: flex-end;
+    max-width: 80%;
+    margin: 0;
+    padding: 10px 16px;
+    border-radius: 14px 14px 4px 14px;
+    background: #163038;
+    font-size: 15px;
+  }
+  .reply {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .avatar {
+    flex: none;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--bg);
+    border: 1px solid #2a4650;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--cyan);
+  }
+  .body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .meta {
+    margin: 0;
+    font-size: 12px;
+    color: var(--dim);
+  }
+  .guard {
+    align-self: flex-start;
+    margin: 0;
+    font-size: 12px;
+    color: var(--pink);
+    border: 1px solid rgba(242, 122, 184, 0.5);
+    border-radius: 999px;
+    padding: 2px 10px;
+  }
+  .text {
+    margin: 0;
+    line-height: 1.65;
+    text-wrap: pretty;
+  }
+  .cite {
+    font-size: 12px;
+    color: var(--cyan);
+  }
+  .sources {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+    gap: 10px;
+  }
+  .sources a {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
+    text-decoration: none;
+    font-size: 14px;
+    color: var(--text-soft);
+  }
+  .sources a .mono {
+    font-size: 12px;
+    color: var(--cyan);
+  }
+  .sources a:hover {
+    border-color: var(--cyan);
+  }
+  .progress {
+    padding: 16px 18px;
+    border-radius: 12px;
+    border: 1px dashed rgba(245, 184, 90, 0.6);
+    background: rgba(245, 184, 90, 0.06);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .progress p {
+    margin: 0;
+  }
+  .progress .tag {
+    font-size: 13px;
+    color: var(--amber);
+  }
+  .muted {
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .ask-form {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 16px;
+    border-top: 1px solid #16303a;
+    background: var(--bg);
+  }
+  .caret {
+    color: var(--pink);
+  }
+  .ask-form input {
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 10px;
+    border: 1px solid #2a4650;
+    background: #0a1418;
+    color: var(--text);
+    font: inherit;
+    font-size: 15px;
+  }
+  .ask-form input::placeholder {
+    color: #6f878e;
+  }
+  .ask-form input:focus-visible {
+    outline: 2px solid var(--cyan);
+    outline-offset: 1px;
+  }
+  .foot {
+    margin: 0;
+    padding: 0 16px 14px;
+    background: var(--bg);
+    font-size: 12px;
+    color: var(--dim);
+  }
+  @media (max-width: 700px) {
+    .side {
+      max-width: none;
+    }
+    .roles {
+      flex-wrap: wrap;
+    }
+    .log {
+      padding: 16px;
+      min-height: 0;
+    }
+    .badge {
+      display: none;
+    }
+  }
+</style>

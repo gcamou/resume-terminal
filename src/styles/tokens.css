@@ -1,5 +1,6 @@
 /* Design tokens — taken from the approved canvas design (dark, Solarized-derived). */
 :root {
+  --nav-h: 76px; /* desktop nav height: 24px padding top and bottom + 28px logo row */
   color-scheme: dark;
 
   /* surfaces */
@@ -76,4 +77,19 @@ a:hover {
 :focus-visible {
   outline: 2px solid var(--cyan);
   outline-offset: 2px;
+}
+
+/* Large monitors: widen the layout, then scale the whole page so it doesn't sit small in the middle. */
+@media (min-width: 1680px) {
+  :root {
+    --container: 1320px;
+  }
+}
+@media (min-width: 2200px) {
+  :root {
+    --zoom: 1.25;
+  }
+  html {
+    zoom: var(--zoom);
+  }
 }

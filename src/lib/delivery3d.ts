@@ -828,8 +828,7 @@ export function mountDelivery(root: HTMLElement, maxSessions = 7): DeliveryApi |
   const ray = new THREE.Raycaster();
   const ndc = new THREE.Vector2();
   canvas.addEventListener('dblclick', (e) => {
-    const r = canvas.getBoundingClientRect();
-    ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    ndc.set((e.offsetX / canvas.clientWidth) * 2 - 1, -(e.offsetY / canvas.clientHeight) * 2 + 1);
     ray.setFromCamera(ndc, camera);
     const hits = ray.intersectObjects(pickables.map((p) => p.obj), true);
     if (!hits.length) return flyView('home');
@@ -848,9 +847,12 @@ export function mountDelivery(root: HTMLElement, maxSessions = 7): DeliveryApi |
   // ---------- size and visibility ----------
   let W = 1, H = 1;
   const resize = () => {
-    const r = stageEl.getBoundingClientRect();
-    W = Math.max(1, r.width);
-    H = Math.max(1, r.height);
+    // Layout size in CSS px (clientWidth ignores page zoom, which large monitors use); the zoom only
+    // raises the drawing-buffer resolution so the scene stays sharp.
+    W = Math.max(1, stageEl.clientWidth);
+    H = Math.max(1, stageEl.clientHeight);
+    const zoom = stageEl.getBoundingClientRect().width / W || 1;
+    renderer.setPixelRatio(Math.min((window.devicePixelRatio || 1) * zoom, 2.5));
     renderer.setSize(W, H, false);
     camera.aspect = W / H;
     camera.fov = W / H < 1.2 ? 52 : 38;

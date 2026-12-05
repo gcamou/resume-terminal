@@ -1,59 +1,157 @@
 ---
 import { resume } from '../data/resume';
 
-// Phase 2: direct channels only. Phase 5 adds the form (Turnstile + Pages Function).
+// The form is not wired yet (phase 5: Turnstile + a sending service). On submit it says so and
+// offers the visitor's own email app with the message already filled in, so nothing typed is lost.
 const { contact, person } = resume;
 const linkedinLabel = contact.linkedin.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
 const githubLabel = contact.github.replace(/^https?:\/\//, '');
+const reasons = [
+  { id: 'job', label: 'Job opportunity' },
+  { id: 'project', label: 'Freelance project' },
+  { id: 'hi', label: 'Just saying hi' },
+];
 ---
 
 <section id="contact" class="container section contact" aria-labelledby="contact-title">
   <div class="intro reveal">
     <p class="eyebrow">$ mail gerardo</p>
     <h2 id="contact-title" class="h2">Let's build something.</h2>
-    <p class="lead">A role, a project or a technical question — I usually reply within {person.replyTime}.</p>
+    <p class="lead">A role, a project or a technical question. I usually reply within {person.replyTime}.</p>
+    <ul class="channels">
+      <li>
+        <a href={`mailto:${contact.email}`}>
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3 7 9 6 9-6"></path></svg>
+          {contact.email}
+        </a>
+      </li>
+      <li>
+        <a href={contact.linkedin} rel="me noopener" target="_blank">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"></rect><path d="M8 10v7"></path><path d="M8 7v.01"></path><path d="M12 17v-4a2 2 0 0 1 4 0v4"></path><path d="M12 10v7"></path></svg>
+          {linkedinLabel}
+        </a>
+      </li>
+      <li>
+        <a href={contact.github} rel="me noopener" target="_blank">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-4 1.5-4-2-6-2.5"></path><path d="M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"></path></svg>
+          {githubLabel}
+        </a>
+      </li>
+    </ul>
   </div>
-  <ul class="channels reveal">
-    <li>
-      <a href={`mailto:${contact.email}`}>
-        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3 7 9 6 9-6"></path></svg>
-        {contact.email}
-      </a>
-    </li>
-    <li>
-      <a href={contact.linkedin} rel="me noopener" target="_blank">
-        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"></rect><path d="M8 10v7"></path><path d="M8 7v.01"></path><path d="M12 17v-4a2 2 0 0 1 4 0v4"></path><path d="M12 10v7"></path></svg>
-        {linkedinLabel}
-      </a>
-    </li>
-    <li>
-      <a href={contact.github} rel="me noopener" target="_blank">
-        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-4 1.5-4-2-6-2.5"></path><path d="M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"></path></svg>
-        {githubLabel}
-      </a>
-    </li>
-  </ul>
+
+  <div class="box card reveal" data-contact data-email={contact.email}>
+    <form data-form novalidate>
+      <fieldset>
+        <legend>What's this about?</legend>
+        <div class="reasons">
+          {
+            reasons.map((r, i) => (
+              <button type="button" data-reason={r.id} aria-pressed={i === 0 ? 'true' : 'false'}>
+                {r.label}
+              </button>
+            ))
+          }
+        </div>
+      </fieldset>
+      <div class="pair">
+        <div class="field">
+          <label for="c-name">Name</label>
+          <input id="c-name" name="name" type="text" autocomplete="name" required />
+        </div>
+        <div class="field">
+          <label for="c-email">Email</label>
+          <input id="c-email" name="email" type="email" autocomplete="email" required />
+        </div>
+      </div>
+      <div class="field">
+        <label for="c-msg">Message</label>
+        <textarea id="c-msg" name="message" rows="5" required></textarea>
+      </div>
+      <div class="row">
+        <span class="help">Sent straight to my inbox · protected by Cloudflare Turnstile.</span>
+        <button type="submit" class="btn btn-primary" data-submit disabled>Send message</button>
+      </div>
+    </form>
+
+    <div class="progress" data-progress role="status" hidden>
+      <p class="mono tag">▲ contact form · in progress</p>
+      <p class="big">The form isn't sending yet.</p>
+      <p class="muted">Your message is still here. Open it in your email app and it goes straight to me, with your text already filled in.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href={`mailto:${contact.email}`} data-mailto>Open in my email app</a>
+        <button type="button" class="btn btn-ghost" data-back>Back to the form</button>
+      </div>
+    </div>
+  </div>
 </section>
+
+<script>
+  const box = document.querySelector<HTMLElement>('[data-contact]');
+  if (box) {
+    const form = box.querySelector<HTMLFormElement>('[data-form]')!;
+    const progress = box.querySelector<HTMLElement>('[data-progress]')!;
+    const submit = box.querySelector<HTMLButtonElement>('[data-submit]')!;
+    const mailto = box.querySelector<HTMLAnchorElement>('[data-mailto]')!;
+    const reasons = [...box.querySelectorAll<HTMLButtonElement>('[data-reason]')];
+    const name = form.querySelector<HTMLInputElement>('#c-name')!;
+    const email = form.querySelector<HTMLInputElement>('#c-email')!;
+    const msg = form.querySelector<HTMLTextAreaElement>('#c-msg')!;
+    let reason = 'job';
+
+    const pick = (id: string) => {
+      reason = id;
+      reasons.forEach((r) => r.setAttribute('aria-pressed', String(r.dataset.reason === id)));
+    };
+    const valid = () => name.value.trim() && /.+@.+\..+/.test(email.value) && msg.value.trim();
+    const sync = () => (submit.disabled = !valid());
+    reasons.forEach((r) => r.addEventListener('click', () => pick(r.dataset.reason!)));
+    [name, email, msg].forEach((el) => el.addEventListener('input', sync));
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!valid()) return;
+      const label = reasons.find((r) => r.dataset.reason === reason)?.textContent?.trim() ?? 'Hello';
+      const subject = `${label} — ${name.value.trim()}`;
+      const body = `${msg.value.trim()}\n\n— ${name.value.trim()} <${email.value.trim()}>`;
+      mailto.href = `mailto:${box.dataset.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      form.hidden = true;
+      progress.hidden = false;
+    });
+    box.querySelector('[data-back]')!.addEventListener('click', () => {
+      progress.hidden = true;
+      form.hidden = false;
+    });
+
+    // Prefill from the fit check ("Send it to me").
+    document.addEventListener('gc:prefill', (e) => {
+      const d = (e as CustomEvent<{ reason?: string; message?: string }>).detail;
+      if (d.reason) pick(d.reason);
+      if (d.message && !msg.value.trim()) msg.value = `About this role:\n${d.message}\n\n`;
+      progress.hidden = true;
+      form.hidden = false;
+      sync();
+    });
+  }
+</script>
 
 <style>
   .contact {
     display: flex;
     flex-wrap: wrap;
     gap: 40px 56px;
-    align-items: flex-end;
     padding-bottom: 96px;
   }
   .intro {
-    flex: 1 1 420px;
+    flex: 1 1 340px;
     min-width: 0;
     display: flex;
     flex-direction: column;
     gap: 20px;
   }
   .channels {
-    flex: 1 1 320px;
     list-style: none;
-    margin: 0;
+    margin: 8px 0 0;
     padding: 0;
     display: flex;
     flex-direction: column;
@@ -66,5 +164,143 @@ const githubLabel = contact.github.replace(/^https?:\/\//, '');
     min-height: 44px;
     text-decoration: none;
     overflow-wrap: anywhere;
+  }
+  .box {
+    flex: 1.4 1 480px;
+    min-width: 0;
+    padding: 32px;
+  }
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  form[hidden],
+  .progress[hidden] {
+    display: none;
+  }
+  fieldset {
+    border: 0;
+    margin: 0;
+    padding: 0;
+  }
+  legend {
+    padding: 0;
+    margin-bottom: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-soft);
+  }
+  .reasons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .reasons button {
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 999px;
+    border: 1px solid #2a4650;
+    background: transparent;
+    color: var(--text-soft);
+    font: inherit;
+    font-size: 15px;
+    cursor: pointer;
+  }
+  .reasons button[aria-pressed='true'] {
+    border-color: var(--cyan);
+    background: rgba(79, 214, 196, 0.12);
+    color: var(--text);
+  }
+  .reasons button:focus-visible {
+    outline: 2px solid var(--cyan);
+    outline-offset: 2px;
+  }
+  .pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+    gap: 16px;
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  label {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-soft);
+  }
+  input,
+  textarea {
+    min-height: 48px;
+    padding: 0 14px;
+    border-radius: 10px;
+    border: 1px solid #2a4650;
+    background: var(--bg);
+    color: var(--text);
+    font: inherit;
+  }
+  textarea {
+    padding: 12px 14px;
+    resize: vertical;
+  }
+  input:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--cyan);
+    outline-offset: 1px;
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .help {
+    font-size: 13px;
+    color: var(--dim);
+  }
+  .btn[disabled] {
+    background: #1b3640;
+    color: var(--dim);
+    cursor: not-allowed;
+    box-shadow: none;
+    transform: none;
+  }
+  .progress {
+    min-height: 320px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 12px;
+  }
+  .progress p {
+    margin: 0;
+  }
+  .tag {
+    font-size: 14px;
+    color: var(--amber);
+  }
+  .big {
+    font-family: var(--font-display);
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .muted {
+    color: var(--text-soft);
+    text-wrap: pretty;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 6px;
+  }
+  @media (max-width: 700px) {
+    .box {
+      padding: 20px;
+    }
   }
 </style>

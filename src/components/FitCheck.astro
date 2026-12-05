@@ -1,0 +1,286 @@
+---
+// Fit check: a recruiter drops a job posting and gets an honest match against Gerardo's experience.
+// Not live yet: "Check the fit" shows an "in progress" notice and points to the contact form.
+import SectionHeader from './SectionHeader.astro';
+---
+
+<section id="fit" class="container section fit" aria-labelledby="fit-title">
+  <SectionHeader
+    id="fit-title"
+    prompt="$ gcamou fit --job <your-posting>"
+    title="Am I a good fit for your role?"
+    lead="Drop the link to your job posting, or paste the description, and get an honest match against my experience: what lines up, and where the gaps are."
+  />
+
+  <div class="grid" data-fit>
+    <div class="panel card">
+      <div class="modes" role="group" aria-label="Input type">
+        <button type="button" data-mode="url" aria-pressed="true">Paste a link</button>
+        <button type="button" data-mode="text" aria-pressed="false">Paste the text</button>
+      </div>
+      <div class="field" data-field="url">
+        <label for="fit-url">Job posting URL</label>
+        <input id="fit-url" class="mono" type="url" inputmode="url" placeholder="https://company.com/careers/senior-engineer" />
+        <span class="help">Works with most career pages. Behind a login (like some LinkedIn posts)? Paste the text instead.</span>
+      </div>
+      <div class="field" data-field="text" hidden>
+        <label for="fit-text">Job description</label>
+        <textarea id="fit-text" rows="7" placeholder="Paste the requirements here…"></textarea>
+      </div>
+      <div class="row">
+        <span class="help">Your posting is only used for this check · 3 checks per day.</span>
+        <button type="button" class="btn btn-primary" data-run disabled>
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+          Check the fit
+        </button>
+      </div>
+    </div>
+
+    <div class="out" aria-live="polite">
+      <div class="idle mono" data-idle>
+        <span>waiting for a job posting<span class="cursor" aria-hidden="true"></span></span>
+        <span>→ the result shows a match %, matched requirements and honest gaps.</span>
+      </div>
+      <div class="progress" data-progress role="status" hidden>
+        <p class="mono tag">▲ fit check · in progress</p>
+        <p class="big">Almost there. This tool isn't live yet.</p>
+        <p class="muted">
+          I'm still building the fit check. Meanwhile, send me the posting and I'll tell you myself, honestly, where I
+          match and where I don't.
+        </p>
+        <div class="actions">
+          <a class="btn btn-primary" href="#contact" data-send>Send it to me</a>
+          <button type="button" class="btn btn-ghost" data-back>Back</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-fit]');
+  if (root) {
+    const modes = [...root.querySelectorAll<HTMLButtonElement>('[data-mode]')];
+    const fields = [...root.querySelectorAll<HTMLElement>('[data-field]')];
+    const url = root.querySelector<HTMLInputElement>('#fit-url')!;
+    const text = root.querySelector<HTMLTextAreaElement>('#fit-text')!;
+    const run = root.querySelector<HTMLButtonElement>('[data-run]')!;
+    const idle = root.querySelector<HTMLElement>('[data-idle]')!;
+    const progress = root.querySelector<HTMLElement>('[data-progress]')!;
+    let mode = 'url';
+
+    const posting = () => (mode === 'url' ? url.value : text.value).trim();
+    const sync = () => (run.disabled = !posting());
+    modes.forEach((b) =>
+      b.addEventListener('click', () => {
+        mode = b.dataset.mode!;
+        modes.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        fields.forEach((f) => (f.hidden = f.dataset.field !== mode));
+        sync();
+      }),
+    );
+    url.addEventListener('input', sync);
+    text.addEventListener('input', sync);
+    run.addEventListener('click', () => {
+      if (!posting()) return;
+      idle.hidden = true;
+      progress.hidden = false;
+    });
+    root.querySelector('[data-back]')!.addEventListener('click', () => {
+      progress.hidden = true;
+      idle.hidden = false;
+    });
+    // Carry the posting into the contact form so the visitor doesn't retype it.
+    root.querySelector('[data-send]')!.addEventListener('click', () => {
+      document.dispatchEvent(new CustomEvent('gc:prefill', { detail: { reason: 'job', message: posting() } }));
+    });
+  }
+</script>
+
+<style>
+  .fit {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+  .grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    align-items: stretch;
+  }
+  .panel {
+    flex: 1 1 440px;
+    min-width: 0;
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .modes {
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    background: var(--bg);
+    align-self: flex-start;
+  }
+  .modes button {
+    min-height: 40px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 7px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--muted);
+    background: transparent;
+    cursor: pointer;
+  }
+  .modes button[aria-pressed='true'] {
+    background: #163038;
+    color: var(--text);
+  }
+  .modes button:focus-visible {
+    outline: 2px solid var(--cyan);
+    outline-offset: 2px;
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .field[hidden] {
+    display: none;
+  }
+  label {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-soft);
+  }
+  input,
+  textarea {
+    min-height: 48px;
+    padding: 0 14px;
+    border-radius: 10px;
+    border: 1px solid #2a4650;
+    background: var(--bg);
+    color: var(--text);
+    font: inherit;
+    font-size: 14px;
+  }
+  textarea {
+    padding: 12px 14px;
+    resize: vertical;
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: #6f878e;
+  }
+  input:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--cyan);
+    outline-offset: 1px;
+  }
+  .help {
+    font-size: 13px;
+    color: var(--dim);
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .btn[disabled] {
+    background: #1b3640;
+    color: var(--dim);
+    cursor: not-allowed;
+    box-shadow: none;
+    transform: none;
+  }
+  .out {
+    flex: 1.25 1 520px;
+    min-width: 0;
+    min-height: 380px;
+    padding: 28px;
+    border-radius: 16px;
+    border: 1px solid var(--border-strong);
+    background: rgba(9, 30, 36, 0.92);
+    display: flex;
+    flex-direction: column;
+  }
+  .idle {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+    font-size: 14px;
+    color: var(--dim);
+  }
+  .idle[hidden],
+  .progress[hidden] {
+    display: none;
+  }
+  .cursor {
+    display: inline-block;
+    width: 9px;
+    height: 18px;
+    margin-left: 6px;
+    vertical-align: -3px;
+    background: var(--text);
+    animation: blink 1.1s steps(1) infinite;
+  }
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cursor {
+      animation: none;
+    }
+  }
+  .progress {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 12px;
+  }
+  .progress p {
+    margin: 0;
+  }
+  .tag {
+    font-size: 14px;
+    color: var(--amber);
+  }
+  .big {
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .muted {
+    color: var(--text-soft);
+    text-wrap: pretty;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 6px;
+  }
+  @media (max-width: 700px) {
+    .panel,
+    .out {
+      padding: 20px;
+    }
+    .out {
+      min-height: 260px;
+    }
+  }
+</style>
