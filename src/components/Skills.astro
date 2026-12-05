@@ -19,20 +19,18 @@ const { skills, certifications, education } = resume;
         </div>
       ))
     }
-  </div>
-
-  <div class="grid">
-    <div class="card plain reveal">
+    <div class="card plain edu reveal">
       <h3 class="mono">education/</h3>
       <p class="degree">{education.degree}</p>
       <p class="muted">{education.school} · {education.year} · {education.focus}</p>
     </div>
-    <div class="card plain reveal">
-      <h3 class="mono">certifications/</h3>
-      <ul class="certs">
-        {certifications.map((c) => <li>{c.name} — {c.year}</li>)}
-      </ul>
-    </div>
+  </div>
+
+  <div class="card plain reveal">
+    <h3 class="mono">certifications/</h3>
+    <ul class="certs">
+      {certifications.map((c) => <li>{c.name} <span class="year">— {c.year}</span></li>)}
+    </ul>
   </div>
 </section>
 
@@ -40,12 +38,22 @@ const { skills, certifications, education } = resume;
   .skills {
     display: flex;
     flex-direction: column;
-    gap: 40px;
+    gap: 24px;
   }
   .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
-    gap: 20px;
+    grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+    gap: 16px;
+  }
+  /* Desktop: four columns, so the seven skill groups plus education fill two rows and the whole
+     section, certifications included, fits on one screen above the dock. */
+  @media (min-width: 1100px) {
+    .grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  .card {
+    padding: 20px;
   }
   .group,
   .plain {
@@ -68,32 +76,40 @@ const { skills, certifications, education } = resume;
     padding: 0;
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 6px;
   }
   .group li {
-    padding: 4px 10px;
+    padding: 3px 9px;
     border-radius: 6px;
     background: #12272e;
-    font-size: 14px;
+    font-size: 13px;
   }
   .degree {
     margin: 0;
     font-family: var(--font-display);
-    font-size: 20px;
+    font-size: 18px;
     font-weight: 600;
   }
   .muted {
     margin: 0;
+    font-size: 14px;
     color: var(--muted);
   }
   .certs {
     margin: 0;
     padding: 0;
     list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
+    gap: 6px 32px;
     color: var(--text-soft);
-    font-size: 15px;
+    font-size: 14px;
+  }
+  .year {
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .edu {
+    border-style: dashed;
   }
 </style>
