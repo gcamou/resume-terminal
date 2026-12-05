@@ -1,16 +1,58 @@
 ---
-import { resume } from '../data/resume';
+import { getResume } from '../data/resume';
 import { sectionPrompts } from '../lib/terminal';
+import { getLang, pick } from '../i18n';
 
 // The form is not wired yet (phase 5: Turnstile + a sending service). On submit it says so and
 // offers the visitor's own email app with the message already filled in, so nothing typed is lost.
+const lang = getLang(Astro);
+const resume = getResume(lang);
 const { contact, person } = resume;
+const t = pick(lang, {
+  en: {
+    title: "Let's build something.",
+    lead: 'A role, a project or a technical question. I usually reply within',
+    reasonsLegend: "What's this about?",
+    reasons: { job: 'Job opportunity', project: 'Freelance project', hi: 'Just saying hi' },
+    name: 'Name',
+    email: 'Email',
+    message: 'Message',
+    help: 'Sent straight to my inbox · protected by Cloudflare Turnstile.',
+    submit: 'Send message',
+    progressTag: '▲ contact form · in progress',
+    progressBig: "The form isn't sending yet.",
+    progressMuted: 'Your message is still here. Open it in your email app and it goes straight to me, with your text already filled in.',
+    mailto: 'Open in my email app',
+    back: 'Back to the form',
+    // Used by the client script (mailto subject fallback and the fit-check prefill).
+    subjectFallback: 'Hello',
+    roleIntro: 'About this role:',
+  },
+  es: {
+    title: 'Construyamos algo.',
+    lead: 'Una vacante, un proyecto o una pregunta técnica. Normalmente respondo en',
+    reasonsLegend: '¿De qué se trata?',
+    reasons: { job: 'Oportunidad laboral', project: 'Proyecto freelance', hi: 'Solo saludar' },
+    name: 'Nombre',
+    email: 'Correo',
+    message: 'Mensaje',
+    help: 'Llega directo a mi bandeja de entrada · protegido con Cloudflare Turnstile.',
+    submit: 'Enviar mensaje',
+    progressTag: '▲ formulario de contacto · en construcción',
+    progressBig: 'El formulario todavía no envía mensajes.',
+    progressMuted: 'Tu mensaje sigue aquí. Ábrelo en tu app de correo y me llega directo, con tu texto ya escrito.',
+    mailto: 'Abrir en mi app de correo',
+    back: 'Regresar al formulario',
+    subjectFallback: 'Hola',
+    roleIntro: 'Sobre esta vacante:',
+  },
+});
 const linkedinLabel = contact.linkedin.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
 const githubLabel = contact.github.replace(/^https?:\/\//, '');
 const reasons = [
-  { id: 'job', label: 'Job opportunity' },
-  { id: 'project', label: 'Freelance project' },
-  { id: 'hi', label: 'Just saying hi' },
+  { id: 'job', label: t.reasons.job },
+  { id: 'project', label: t.reasons.project },
+  { id: 'hi', label: t.reasons.hi },
 ];
 const prompts = sectionPrompts(resume);
 ---
@@ -18,8 +60,8 @@ const prompts = sectionPrompts(resume);
 <section id="contact" class="container section contact" aria-labelledby="contact-title">
   <div class="intro reveal">
     <p class="eyebrow">{prompts.contact}</p>
-    <h2 id="contact-title" class="h2">Let's build something.</h2>
-    <p class="lead">A role, a project or a technical question. I usually reply within {person.replyTime}.</p>
+    <h2 id="contact-title" class="h2">{t.title}</h2>
+    <p class="lead">{t.lead} {person.replyTime}.</p>
     <ul class="channels">
       <li>
         <a href={`mailto:${contact.email}`}>
@@ -42,10 +84,14 @@ const prompts = sectionPrompts(resume);
     </ul>
   </div>
 
-  <div class="box card reveal" data-contact data-email={contact.email}>
+  <div class="box card reveal" data-contact
+    data-email={contact.email}
+    data-subject-fallback={t.subjectFallback}
+    data-role-intro={t.roleIntro}
+  >
     <form data-form novalidate>
       <fieldset>
-        <legend>What's this about?</legend>
+        <legend>{t.reasonsLegend}</legend>
         <div class="reasons">
           {
             reasons.map((r, i) => (
@@ -58,31 +104,31 @@ const prompts = sectionPrompts(resume);
       </fieldset>
       <div class="pair">
         <div class="field">
-          <label for="c-name">Name</label>
+          <label for="c-name">{t.name}</label>
           <input id="c-name" name="name" type="text" autocomplete="name" required />
         </div>
         <div class="field">
-          <label for="c-email">Email</label>
+          <label for="c-email">{t.email}</label>
           <input id="c-email" name="email" type="email" autocomplete="email" required />
         </div>
       </div>
       <div class="field">
-        <label for="c-msg">Message</label>
+        <label for="c-msg">{t.message}</label>
         <textarea id="c-msg" name="message" rows="5" required></textarea>
       </div>
       <div class="row">
-        <span class="help">Sent straight to my inbox · protected by Cloudflare Turnstile.</span>
-        <button type="submit" class="btn btn-primary" data-submit disabled>Send message</button>
+        <span class="help">{t.help}</span>
+        <button type="submit" class="btn btn-primary" data-submit disabled>{t.submit}</button>
       </div>
     </form>
 
     <div class="progress" data-progress role="status" hidden>
-      <p class="mono tag">▲ contact form · in progress</p>
-      <p class="big">The form isn't sending yet.</p>
-      <p class="muted">Your message is still here. Open it in your email app and it goes straight to me, with your text already filled in.</p>
+      <p class="mono tag">{t.progressTag}</p>
+      <p class="big">{t.progressBig}</p>
+      <p class="muted">{t.progressMuted}</p>
       <div class="actions">
-        <a class="btn btn-primary" href={`mailto:${contact.email}`} data-mailto>Open in my email app</a>
-        <button type="button" class="btn btn-ghost" data-back>Back to the form</button>
+        <a class="btn btn-primary" href={`mailto:${contact.email}`} data-mailto>{t.mailto}</a>
+        <button type="button" class="btn btn-ghost" data-back>{t.back}</button>
       </div>
     </div>
   </div>
@@ -113,7 +159,7 @@ const prompts = sectionPrompts(resume);
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       if (!valid()) return;
-      const label = reasons.find((r) => r.dataset.reason === reason)?.textContent?.trim() ?? 'Hello';
+      const label = reasons.find((r) => r.dataset.reason === reason)?.textContent?.trim() ?? box.dataset.subjectFallback ?? 'Hello';
       const subject = `${label} — ${name.value.trim()}`;
       const body = `${msg.value.trim()}\n\n— ${name.value.trim()} <${email.value.trim()}>`;
       mailto.href = `mailto:${box.dataset.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
@@ -129,7 +175,7 @@ const prompts = sectionPrompts(resume);
     document.addEventListener('gc:prefill', (e) => {
       const d = (e as CustomEvent<{ reason?: string; message?: string }>).detail;
       if (d.reason) pick(d.reason);
-      if (d.message && !msg.value.trim()) msg.value = `About this role:\n${d.message}\n\n`;
+      if (d.message && !msg.value.trim()) msg.value = `${box.dataset.roleIntro ?? 'About this role:'}\n${d.message}\n\n`;
       progress.hidden = true;
       form.hidden = false;
       sync();
@@ -202,7 +248,7 @@ const prompts = sectionPrompts(resume);
     min-height: 44px;
     padding: 0 16px;
     border-radius: 999px;
-    border: 1px solid #2a4650;
+    border: 1px solid var(--field-border);
     background: transparent;
     color: var(--text-soft);
     font: inherit;
@@ -211,7 +257,7 @@ const prompts = sectionPrompts(resume);
   }
   .reasons button[aria-pressed='true'] {
     border-color: var(--cyan);
-    background: rgba(79, 214, 196, 0.12);
+    background: color-mix(in srgb, var(--cyan) 12%, transparent);
     color: var(--text);
   }
   .reasons button:focus-visible {
@@ -238,7 +284,7 @@ const prompts = sectionPrompts(resume);
     min-height: 48px;
     padding: 0 14px;
     border-radius: 10px;
-    border: 1px solid #2a4650;
+    border: 1px solid var(--field-border);
     background: var(--bg);
     color: var(--text);
     font: inherit;
@@ -264,7 +310,7 @@ const prompts = sectionPrompts(resume);
     color: var(--dim);
   }
   .btn[disabled] {
-    background: #1b3640;
+    background: var(--disabled-bg);
     color: var(--dim);
     cursor: not-allowed;
     box-shadow: none;

@@ -1,4 +1,6 @@
 import data from './resume.json';
+import dataEs from './resume.es.json';
+import type { Lang } from '../i18n';
 
 export interface Stat {
   value: string;
@@ -79,5 +81,10 @@ export interface Resume {
   resumePdf: { path: string; pages: number; updated: string };
 }
 
-/** Single source of truth for the site, the terminal and the PDF. */
+/** Single source of truth for the site, the terminal and the PDF (English). */
 export const resume: Resume = data;
+
+/** The same content in Latin American Spanish, for /es. Same shape, translated copy. */
+export const resumeEs: Resume = dataEs;
+
+export const getResume = (lang: Lang): Resume => (lang === 'es' ? resumeEs : resume);

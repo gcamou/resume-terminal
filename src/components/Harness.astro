@@ -2,11 +2,14 @@
 // "Scale your delivery with agentic AI": an interactive, generic model of agentic delivery.
 // A WebGL scene (desktop) or a 3D-tilted board (phones) shows tickets moving through the full lifecycle;
 // a capacity-vs-cost chart and a risks list keep the pitch honest. No client or project data.
-import { resume } from '../data/resume';
+import { getResume } from '../data/resume';
+import { getLang, pick } from '../i18n';
 import SectionHeader from './SectionHeader.astro';
 import DeliveryScene from './DeliveryScene.astro';
 import { sectionPrompts } from '../lib/terminal';
 
+const lang = getLang(Astro);
+const resume = getResume(lang);
 const { harness } = resume;
 const { before, after } = harness.scenarios;
 const [healthyMin, healthyMax] = after.healthy;
@@ -22,6 +25,98 @@ const costPoints = sessions
   .map((s, i) => `${((i + 0.5) / sessions.length) * 100},${100 - (s.cost / maxCurve) * 100}`)
   .join(' ');
 const prompts = sectionPrompts(resume);
+
+const t = pick(lang, {
+  en: {
+    invite: 'Pick a scenario and watch a two-week sprint play out.',
+    scenario: 'Scenario',
+    sessions: 'AI agent sessions',
+    warnPre: (n: number) => `Past ${n} sessions you are in the `,
+    warnPost: ': costs keep climbing while compute, budget and the human reviewing plans and merges become the bottleneck.',
+    term: 'coffin corner',
+    termName: 'Coffin corner',
+    termDef:
+      " (aviation): the altitude where an aircraft's slowest safe speed and its fastest safe speed meet, leaving almost no margin for error.",
+    termHere: 'Here:',
+    termHereText:
+      ' the point where adding AI agent sessions stops paying off. Too few waste the budget and compute you have; too many outrun them, and work starts to queue.',
+    view: 'View',
+    view3d: '3d view',
+    viewBoard: 'board view',
+    restartLabel: 'Restart the sprint from day 1',
+    restart: '↺ restart',
+    pause: 'pause',
+    day: 'sprint day',
+    closed: 'tasks in production this sprint',
+    expected: 'expected per sprint',
+    multi: 'output per engineer',
+    cost: 'AI compute cost',
+    human: 'you · orchestrator',
+    agent: (n: number) => `agent ${n}`,
+    laneNote:
+      'Each lane is one AI agent session taking a ticket from the board all the way to production. Pink steps wait for a human.',
+    chartTitle: 'Output grows. So does the bill.',
+    keyOutput: 'output per engineer',
+    keyCost: 'AI compute cost',
+    keyZone: 'safe envelope',
+    xlabel: 'AI agent sessions per engineer · 1× = one developer without AI',
+    limitHi: 'too many sessions → budget, compute and review run out',
+    limitLo: "too few → you pay for capacity you don't use",
+    cornerPre: 'The ',
+    cornerPost: ' of agentic AI',
+    cornerText:
+      'Pilots know it: the higher you fly, the narrower the gap between too slow and too fast. Agents work the same way. Too few sessions wastes the compute and budget you pay for; too many outruns them, and the work queues up. The safe envelope narrows as you scale, and only more budget, compute and solid foundations widen it.',
+    sweetPre: "Where I'd start: ",
+    sweet: (min: number, max: number) => `one engineer orchestrating ${min} to ${max} agent sessions`,
+    sweetPost: ', on top of solid CI/CD, tests and guardrails.',
+    risks: 'What nobody tells you',
+  },
+  es: {
+    invite: 'Elige un escenario y mira cómo se desarrolla un sprint de dos semanas.',
+    scenario: 'Escenario',
+    sessions: 'Sesiones de agentes IA',
+    warnPre: (n: number) => `Con más de ${n} sesiones entras en el `,
+    warnPost:
+      ': los costos siguen subiendo mientras el cómputo, el presupuesto y la persona que revisa planes y merges se vuelven el cuello de botella.',
+    term: 'coffin corner',
+    termName: 'Coffin corner',
+    termDef:
+      ' (aviación): la altitud donde la velocidad mínima segura de un avión y su velocidad máxima segura se juntan, sin casi margen de error.',
+    termHere: 'Aquí:',
+    termHereText:
+      ' el punto donde agregar sesiones de agentes IA deja de rendir. Muy pocas desperdician el presupuesto y el cómputo que tienes; demasiadas los rebasan y el trabajo empieza a hacer fila.',
+    view: 'Vista',
+    view3d: 'vista 3d',
+    viewBoard: 'vista board',
+    restartLabel: 'Reiniciar el sprint desde el día 1',
+    restart: '↺ reiniciar',
+    pause: 'pausa',
+    day: 'día del sprint',
+    closed: 'tareas en producción este sprint',
+    expected: 'esperadas por sprint',
+    multi: 'rendimiento por ingeniero',
+    cost: 'costo de cómputo IA',
+    human: 'tú · orquestador',
+    agent: (n: number) => `agente ${n}`,
+    laneNote:
+      'Cada carril es una sesión de agente IA que lleva un ticket del board hasta producción. Los pasos rosas esperan a una persona.',
+    chartTitle: 'El rendimiento crece. La factura también.',
+    keyOutput: 'rendimiento por ingeniero',
+    keyCost: 'costo de cómputo IA',
+    keyZone: 'envolvente segura',
+    xlabel: 'Sesiones de agentes IA por ingeniero · 1× = un desarrollador sin IA',
+    limitHi: 'demasiadas sesiones → se agotan presupuesto, cómputo y revisión',
+    limitLo: 'muy pocas → pagas capacidad que no usas',
+    cornerPre: 'El ',
+    cornerPost: ' de la IA agéntica',
+    cornerText:
+      'Los pilotos lo saben: entre más alto vuelas, más se cierra el margen entre demasiado lento y demasiado rápido. Con los agentes pasa lo mismo. Muy pocas sesiones desperdician el cómputo y el presupuesto que pagas; demasiadas los rebasan y el trabajo se acumula. La envolvente segura se estrecha conforme escalas, y solo más presupuesto, cómputo y bases sólidas la amplían.',
+    sweetPre: 'Por dónde empezaría: ',
+    sweet: (min: number, max: number) => `un ingeniero orquestando de ${min} a ${max} sesiones de agentes`,
+    sweetPost: ', sobre CI/CD, tests y guardrails sólidos.',
+    risks: 'Lo que nadie te dice',
+  },
+});
 ---
 
 <section id="scale" class="container section harness" aria-labelledby="harness-title">
@@ -35,9 +130,9 @@ const prompts = sectionPrompts(resume);
     data-healthy-max={healthyMax}
   >
     <p class="eyebrow-sm mono">{harness.eyebrow}</p>
-    <p class="invite">Pick a scenario and watch a two-week sprint play out.</p>
+    <p class="invite">{t.invite}</p>
 
-    <div class="scenarios" role="group" aria-label="Scenario">
+    <div class="scenarios" role="group" aria-label={t.scenario}>
       <button type="button" class="scenario" data-mode="before" aria-pressed="false">
         <span class="s-label">{before.label}</span>
         <span class="s-detail">{before.detail}</span>
@@ -50,36 +145,36 @@ const prompts = sectionPrompts(resume);
 
     <div class="controls">
       <label class="slider mono" data-slider>
-        <span>AI agent sessions</span>
+        <span>{t.sessions}</span>
         <input type="range" min="1" max={after.maxSessions} value={after.defaultSessions} data-sessions-input />
         <output data-sessions-out>{after.defaultSessions}</output>
       </label>
       <p class="warn" data-warn hidden>
-        Past {healthyMax} sessions you are in the <span class="term" tabindex="0" aria-describedby="cc-def-1">coffin corner<span class="tip" role="tooltip" id="cc-def-1"><b>Coffin corner</b> (aviation): the altitude where an aircraft's slowest safe speed and its fastest safe speed meet, leaving almost no margin for error.<span class="tip-here"><b>Here:</b> the point where adding AI agent sessions stops paying off. Too few waste the budget and compute you have; too many outrun them, and work starts to queue.</span></span></span>: costs keep climbing while compute, budget and the human reviewing plans and merges become the bottleneck.
+        {t.warnPre(healthyMax)}<span class="term" tabindex="0" aria-describedby="cc-def-1">{t.term}<span class="tip" role="tooltip" id="cc-def-1"><b>{t.termName}</b>{t.termDef}<span class="tip-here"><b>{t.termHere}</b>{t.termHereText}</span></span></span>{t.warnPost}
       </p>
-      <div class="views mono" role="group" aria-label="View">
-        <button type="button" data-view="3d" aria-pressed="true">3d view</button>
-        <button type="button" data-view="board" aria-pressed="false">board view</button>
+      <div class="views mono" role="group" aria-label={t.view}>
+        <button type="button" data-view="3d" aria-pressed="true">{t.view3d}</button>
+        <button type="button" data-view="board" aria-pressed="false">{t.viewBoard}</button>
       </div>
       <div class="buttons">
-        <button type="button" class="play mono" data-restart aria-label="Restart the sprint from day 1">↺ restart</button>
-        <button type="button" class="play mono" data-play aria-pressed="true">pause</button>
+        <button type="button" class="play mono" data-restart aria-label={t.restartLabel}>{t.restart}</button>
+        <button type="button" class="play mono" data-play aria-pressed="true">{t.pause}</button>
       </div>
     </div>
 
     <dl class="readout">
-      <div><dt>sprint day</dt><dd class="mono"><span data-day>1</span>/14</dd></div>
-      <div><dt>tasks in production this sprint</dt><dd class="mono" data-closed>0</dd></div>
-      <div><dt>expected per sprint</dt><dd class="mono">≈ <span data-pace>0</span></dd></div>
-      <div class="multi"><dt>output per engineer</dt><dd class="mono" data-multi>1×</dd></div>
-      <div class="cost"><dt>AI compute cost</dt><dd class="mono" data-cost>—</dd></div>
+      <div><dt>{t.day}</dt><dd class="mono"><span data-day>1</span>/14</dd></div>
+      <div><dt>{t.closed}</dt><dd class="mono" data-closed>0</dd></div>
+      <div><dt>{t.expected}</dt><dd class="mono">≈ <span data-pace>0</span></dd></div>
+      <div class="multi"><dt>{t.multi}</dt><dd class="mono" data-multi>1×</dd></div>
+      <div class="cost"><dt>{t.cost}</dt><dd class="mono" data-cost>—</dd></div>
     </dl>
 
     <div class="stage" aria-hidden="true">
       <div class="board">
         <div class="human" data-human>
           <span class="dot"></span>
-          <span class="mono" data-human-label>you · orchestrator</span>
+          <span class="mono" data-human-label>{t.human}</span>
         </div>
         <div class="cols">
           {
@@ -93,7 +188,7 @@ const prompts = sectionPrompts(resume);
         {
           Array.from({ length: after.maxSessions }, (_, i) => (
             <div class="row" data-row={i}>
-              <span class="who mono" data-who>{`agent ${i + 1}`}</span>
+              <span class="who mono" data-who>{t.agent(i + 1)}</span>
               <div class="lane">
                 {harness.stages.map((st) => <span class:list={['slot', { gate: st.gate }]} />)}
                 <span class="ticket mono" data-ticket>#101</span>
@@ -106,10 +201,7 @@ const prompts = sectionPrompts(resume);
 
     <DeliveryScene />
 
-    <p class="lane-note" data-lane-note>
-      Each lane is one AI agent session taking a ticket from the board all the way to production. Pink steps wait for a
-      human.
-    </p>
+    <p class="lane-note" data-lane-note>{t.laneNote}</p>
 
     <ol class="steps">
       {
@@ -128,11 +220,11 @@ const prompts = sectionPrompts(resume);
   <div class="bottom">
     <figure class="chart">
       <figcaption>
-        <span class="t">Output grows. So does the bill.</span>
+        <span class="t">{t.chartTitle}</span>
         <span class="key mono">
-          <span><i class="k-bar"></i>output per engineer</span>
-          <span><i class="k-line"></i>AI compute cost</span>
-          <span><i class="k-zone"></i>safe envelope</span>
+          <span><i class="k-bar"></i>{t.keyOutput}</span>
+          <span><i class="k-line"></i>{t.keyCost}</span>
+          <span><i class="k-zone"></i>{t.keyZone}</span>
         </span>
       </figcaption>
       <div class="plot">
@@ -153,7 +245,7 @@ const prompts = sectionPrompts(resume);
       <div class="xaxis mono">
         {sessions.map((s) => <span>{s.n}</span>)}
       </div>
-      <p class="xlabel mono">AI agent sessions per engineer · 1× = one developer without AI</p>
+      <p class="xlabel mono">{t.xlabel}</p>
       <p class="note">{harness.note}</p>
       <div class="corner">
         <svg viewBox="0 0 120 64" aria-hidden="true">
@@ -162,25 +254,19 @@ const prompts = sectionPrompts(resume);
           <path class="band" d="M4 6 C 50 10, 86 26, 116 34 C 86 42, 50 54, 4 58 Z" />
           <circle cx="116" cy="34" r="3" />
         </svg>
-        <p class="limits mono"><span class="hi">too many sessions → budget, compute and review run out</span><span class="lo">too few → you pay for capacity you don't use</span></p>
+        <p class="limits mono"><span class="hi">{t.limitHi}</span><span class="lo">{t.limitLo}</span></p>
         <div>
-          <h4 class="mono">The <span class="term" tabindex="0" aria-describedby="cc-def-2">coffin corner<span class="tip" role="tooltip" id="cc-def-2"><b>Coffin corner</b> (aviation): the altitude where an aircraft's slowest safe speed and its fastest safe speed meet, leaving almost no margin for error.<span class="tip-here"><b>Here:</b> the point where adding AI agent sessions stops paying off. Too few waste the budget and compute you have; too many outrun them, and work starts to queue.</span></span></span> of agentic AI</h4>
-          <p>
-            Pilots know it: the higher you fly, the narrower the gap between too slow and too fast. Agents work the
-            same way. Too few sessions wastes the compute and budget you pay for; too many outruns them, and the work
-            queues up. The safe envelope narrows as you scale, and only more budget, compute and solid foundations widen
-            it.
-          </p>
+          <h4 class="mono">{t.cornerPre}<span class="term" tabindex="0" aria-describedby="cc-def-2">{t.term}<span class="tip" role="tooltip" id="cc-def-2"><b>{t.termName}</b>{t.termDef}<span class="tip-here"><b>{t.termHere}</b>{t.termHereText}</span></span></span>{t.cornerPost}</h4>
+          <p>{t.cornerText}</p>
           <p class="sweet">
-            Where I'd start: <strong>one engineer orchestrating {healthyMin} to {healthyMax} agent sessions</strong>,
-            on top of solid CI/CD, tests and guardrails.
+            {t.sweetPre}<strong>{t.sweet(healthyMin, healthyMax)}</strong>{t.sweetPost}
           </p>
         </div>
       </div>
     </figure>
 
     <div class="risks">
-      <h3>What nobody tells you</h3>
+      <h3>{t.risks}</h3>
       <ul>
         {
           harness.risks.map((r) => (
@@ -196,6 +282,49 @@ const prompts = sectionPrompts(resume);
 </section>
 
 <script>
+  import { clientLang, pick } from '../i18n';
+
+  const lang = clientLang();
+  const ui = pick(lang, {
+    en: {
+      peer: 'peer reviewer',
+      human: 'you · orchestrator',
+      developer: 'developer',
+      agent: (n: number) => `agent ${n}`,
+      noteBefore3d:
+        'One developer carries each card through every step by hand, one at a time. Pink cards wait for a peer reviewer.',
+      noteBefore:
+        'One developer takes each ticket through every step by hand, one at a time. Pink steps wait for a reviewer.',
+      noteAfter3d:
+        'The orchestrator hands each card to an AI agent session; the session plans, codes, tests and reviews. Pink cards wait for you: every plan and every merge. Add sessions and watch where the work piles up.',
+      noteAfter:
+        'Each lane is one AI agent session taking a ticket from the board all the way to production. Pink steps wait for a human.',
+      costNone: 'none',
+      costGrows: (n: number) => `grows with each session (${n}×)`,
+      pause: 'pause',
+      play: 'play',
+    },
+    es: {
+      peer: 'revisor',
+      human: 'tú · orquestador',
+      // "dev" fits the narrow lane label where "desarrollador" would not.
+      developer: 'dev',
+      agent: (n: number) => `agente ${n}`,
+      noteBefore3d:
+        'Un desarrollador lleva cada tarjeta por todos los pasos a mano, una a la vez. Las tarjetas rosas esperan a un revisor.',
+      noteBefore:
+        'Un desarrollador lleva cada ticket por todos los pasos a mano, uno a la vez. Los pasos rosas esperan a un revisor.',
+      noteAfter3d:
+        'El orquestador le pasa cada tarjeta a una sesión de agente IA; la sesión planea, programa, prueba y revisa. Las tarjetas rosas te esperan a ti: cada plan y cada merge. Agrega sesiones y mira dónde se acumula el trabajo.',
+      noteAfter:
+        'Cada carril es una sesión de agente IA que lleva un ticket del board hasta producción. Los pasos rosas esperan a una persona.',
+      costNone: 'ninguno',
+      costGrows: (n: number) => `crece con cada sesión (${n}×)`,
+      pause: 'pausa',
+      play: 'continuar',
+    },
+  });
+
   const sim = document.querySelector<HTMLElement>('[data-sim]');
   if (sim) {
     const SPRINT_MS = 28_000; // a 14-day sprint compressed to 28 seconds
@@ -313,19 +442,19 @@ const prompts = sectionPrompts(resume);
       sim.classList.toggle('is-before', isBefore);
       slider.hidden = isBefore;
       warn.hidden = isBefore || sessions <= healthyMax;
-      humanLabel.textContent = isBefore ? 'peer reviewer' : 'you · orchestrator';
+      humanLabel.textContent = isBefore ? ui.peer : ui.human;
       const view3d = !d3.hidden && !small.matches;
       laneNote.textContent = isBefore
         ? view3d
-          ? 'One developer carries each card through every step by hand, one at a time. Pink cards wait for a peer reviewer.'
-          : 'One developer takes each ticket through every step by hand, one at a time. Pink steps wait for a reviewer.'
+          ? ui.noteBefore3d
+          : ui.noteBefore
         : view3d
-          ? 'The orchestrator hands each card to an AI agent session; the session plans, codes, tests and reviews. Pink cards wait for you: every plan and every merge. Add sessions and watch where the work piles up.'
-          : 'Each lane is one AI agent session taking a ticket from the board all the way to production. Pink steps wait for a human.';
+          ? ui.noteAfter3d
+          : ui.noteAfter;
       d3Api?.setState(mode, sessions);
       paceEl.textContent = String(pace());
       multiEl.textContent = `${multiplier()}×`;
-      costEl.textContent = isBefore ? 'none' : `grows with each session (${sessions}×)`;
+      costEl.textContent = isBefore ? ui.costNone : ui.costGrows(sessions);
       bars.forEach((b) => b.classList.toggle('current', !isBefore && Number(b.dataset.bar) === sessions));
     };
 
@@ -340,7 +469,7 @@ const prompts = sectionPrompts(resume);
       rows.forEach((r, i) => {
         const on = i < lanes();
         r.classList.toggle('off', !on);
-        r.querySelector<HTMLElement>('[data-who]')!.textContent = mode === 'before' ? 'developer' : `agent ${i + 1}`;
+        r.querySelector<HTMLElement>('[data-who]')!.textContent = mode === 'before' ? ui.developer : ui.agent(i + 1);
         const t = r.querySelector<HTMLElement>('[data-ticket]')!;
         t.classList.remove('wait');
         setCol(t, 0, true);
@@ -362,7 +491,7 @@ const prompts = sectionPrompts(resume);
       if (use && d3Api === undefined && !d3Loading) {
         d3Loading = true;
         import('../lib/delivery3d').then(({ mountDelivery }) => {
-          d3Api = mountDelivery(d3, Number(input.max));
+          d3Api = mountDelivery(d3, Number(input.max), lang);
           if (!d3Api) {
             show3d(false);
             return;
@@ -389,7 +518,7 @@ const prompts = sectionPrompts(resume);
     playBtn.addEventListener('click', () => {
       playing = !playing;
       playBtn.setAttribute('aria-pressed', String(playing));
-      playBtn.textContent = playing ? 'pause' : 'play';
+      playBtn.textContent = playing ? ui.pause : ui.play;
       d3Api?.setPlaying(playing);
       if (playing) flush();
     });
@@ -397,7 +526,7 @@ const prompts = sectionPrompts(resume);
     $<HTMLButtonElement>('[data-restart]').addEventListener('click', () => {
       playing = !reduce;
       playBtn.setAttribute('aria-pressed', String(playing));
-      playBtn.textContent = 'pause';
+      playBtn.textContent = ui.pause;
       d3Api?.setPlaying(playing);
       d3Api?.restart();
       start();
@@ -433,7 +562,7 @@ const prompts = sectionPrompts(resume);
     padding: 24px;
     border: 1px solid var(--border);
     border-radius: 16px;
-    background: rgba(14, 30, 36, 0.55);
+    background: var(--card-bg);
     display: flex;
     flex-direction: column;
     gap: 18px;
@@ -474,11 +603,11 @@ const prompts = sectionPrompts(resume);
       background 0.2s;
   }
   .scenario:hover {
-    border-color: #2f5561;
+    border-color: var(--border-strong);
   }
   .scenario[aria-pressed='true'] {
     border-color: var(--cyan);
-    background: rgba(79, 214, 196, 0.08);
+    background: color-mix(in srgb, var(--cyan) 8%, transparent);
   }
   .s-label {
     font-family: var(--font-display);
@@ -628,12 +757,12 @@ const prompts = sectionPrompts(resume);
     border-radius: 16px;
     border: 1px solid var(--border-strong);
     background:
-      linear-gradient(180deg, rgba(79, 214, 196, 0.05), transparent 40%),
+      linear-gradient(180deg, color-mix(in srgb, var(--cyan) 5%, transparent), transparent 40%),
       var(--bg);
     transform: rotateX(30deg) scale(0.92);
     transform-origin: 50% 0%;
     transform-style: preserve-3d;
-    box-shadow: 0 40px 80px rgb(0 0 0 / 0.55);
+    box-shadow: 0 40px 80px var(--shadow);
   }
   .human {
     position: absolute;
@@ -662,10 +791,10 @@ const prompts = sectionPrompts(resume);
   }
   @keyframes ping {
     0% {
-      box-shadow: 0 0 0 0 rgb(242 122 184 / 0.7);
+      box-shadow: 0 0 0 0 color-mix(in srgb, var(--pink) 70%, transparent);
     }
     100% {
-      box-shadow: 0 0 0 10px rgb(242 122 184 / 0);
+      box-shadow: 0 0 0 10px color-mix(in srgb, var(--pink) 0%, transparent);
     }
   }
   .cols,
@@ -712,11 +841,11 @@ const prompts = sectionPrompts(resume);
   }
   .slot {
     border-radius: 7px;
-    background: rgba(23, 50, 59, 0.45);
+    background: color-mix(in srgb, var(--border) 45%, transparent);
   }
   .slot.gate {
-    background: rgba(242, 122, 184, 0.08);
-    box-shadow: inset 0 0 0 1px rgba(242, 122, 184, 0.3);
+    background: color-mix(in srgb, var(--pink) 8%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pink) 30%, transparent);
   }
   .ticket {
     --col: 0;
@@ -729,14 +858,14 @@ const prompts = sectionPrompts(resume);
     place-items: center;
     border-radius: 6px;
     border: 1px solid var(--cyan);
-    background: #12313a;
+    background: var(--pressed);
     color: var(--text);
     font-size: 10px;
     transform: translateX(calc(var(--col) * (100% + var(--gap)))) translateZ(8px);
     transition:
       transform 0.4s cubic-bezier(0.3, 0.8, 0.3, 1),
       border-color 0.2s;
-    box-shadow: 0 6px 12px rgb(0 0 0 / 0.45);
+    box-shadow: 0 6px 12px var(--shadow);
   }
   .ticket.snap {
     transition: none;
@@ -795,7 +924,7 @@ const prompts = sectionPrompts(resume);
     padding: 22px;
     border: 1px solid var(--border);
     border-radius: 16px;
-    background: rgba(14, 30, 36, 0.55);
+    background: var(--card-bg);
   }
   .chart {
     display: flex;
@@ -839,8 +968,8 @@ const prompts = sectionPrompts(resume);
     width: 12px;
     height: 10px;
     border-radius: 2px;
-    background: rgba(242, 122, 184, 0.18);
-    box-shadow: inset 0 0 0 1px rgba(242, 122, 184, 0.5);
+    background: color-mix(in srgb, var(--pink) 18%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pink) 50%, transparent);
   }
   .plot {
     position: relative;
@@ -865,17 +994,17 @@ const prompts = sectionPrompts(resume);
     border-radius: 8px 8px 0 0;
   }
   .bar.healthy {
-    background: rgba(242, 122, 184, 0.08);
-    box-shadow: inset 0 0 0 1px rgba(242, 122, 184, 0.22);
+    background: color-mix(in srgb, var(--pink) 8%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pink) 22%, transparent);
   }
   .fill {
     width: 70%;
     height: var(--h);
     border-radius: 6px 6px 2px 2px;
-    background: linear-gradient(180deg, rgba(79, 214, 196, 0.85), rgba(79, 214, 196, 0.3));
+    background: linear-gradient(180deg, color-mix(in srgb, var(--cyan) 85%, transparent), color-mix(in srgb, var(--cyan) 30%, transparent));
   }
   .bar.current .fill {
-    background: linear-gradient(180deg, var(--cyan), rgba(79, 214, 196, 0.6));
+    background: linear-gradient(180deg, var(--cyan), color-mix(in srgb, var(--cyan) 60%, transparent));
     box-shadow: 0 0 0 2px var(--text);
   }
   .v {
@@ -994,7 +1123,7 @@ const prompts = sectionPrompts(resume);
     color: var(--cyan);
   }
   .corner .band {
-    fill: rgba(242, 122, 184, 0.12);
+    fill: color-mix(in srgb, var(--pink) 12%, transparent);
     stroke: none;
   }
   .corner .upper,
@@ -1053,7 +1182,7 @@ const prompts = sectionPrompts(resume);
     border-radius: 10px;
     border: 1px solid var(--border-strong);
     background: var(--surface);
-    box-shadow: 0 12px 28px rgb(0 0 0 / 0.5);
+    box-shadow: 0 12px 28px var(--shadow);
     font-family: var(--font-sans);
     font-size: 13px;
     font-weight: 400;

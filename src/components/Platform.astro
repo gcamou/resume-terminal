@@ -1,5 +1,9 @@
 ---
-import { resume } from '../data/resume';
+import { getResume } from '../data/resume';
+import { getLang } from '../i18n';
+
+const lang = getLang(Astro);
+const resume = getResume(lang);
 import SectionHeader from './SectionHeader.astro';
 import { sectionPrompts } from '../lib/terminal';
 

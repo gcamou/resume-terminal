@@ -2,6 +2,7 @@
 import '../styles/tokens.css';
 import '../styles/global.css';
 import '../styles/motion.css';
+import { getLang, homePath } from '../i18n';
 
 interface Props {
   title?: string;
@@ -13,23 +14,39 @@ const {
   description = 'Lead AI Architect designing agentic software-delivery platforms with human-in-the-loop governance. 20+ years of .NET, Azure and architecture.',
 } = Astro.props;
 
+const lang = getLang(Astro);
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const alternates = { en: new URL(homePath('en'), Astro.site), es: new URL(homePath('es'), Astro.site) };
 const ogImage = new URL('/images/desk.jpeg', Astro.site);
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={lang === 'es' ? 'es-MX' : 'en'} data-theme="dark" data-accent="cyan">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="en" href={alternates.en} />
+    <link rel="alternate" hreflang="es" href={alternates.es} />
+    <link rel="alternate" hreflang="x-default" href={alternates.en} />
+    <!-- Apply the saved theme before first paint so the page never flashes the default. -->
+    <script is:inline>
+      try {
+        const d = document.documentElement;
+        const t = localStorage.getItem('gc-theme');
+        const a = localStorage.getItem('gc-accent');
+        if (t === 'light' || t === 'dark') d.dataset.theme = t;
+        if (['cyan', 'pink', 'green', 'amber'].includes(a)) d.dataset.accent = a;
+      } catch (e) {}
+    </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="theme-color" content="#0a1418" />
 
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content={lang === 'es' ? 'es_MX' : 'en_US'} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />

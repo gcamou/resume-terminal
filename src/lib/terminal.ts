@@ -1,4 +1,5 @@
 import type { Resume } from '../data/resume';
+import { pick, type Lang } from '../i18n';
 
 export type Tone = 'text' | 'muted' | 'pink' | 'cyan' | 'green' | 'amber' | 'red';
 
@@ -54,24 +55,102 @@ export const sectionPrompts = (r: Resume) => ({
   contact: `$ mail ${r.contact.email}`,
 });
 
-const HELP: [Command, string][] = [
-  ['about', 'who I am'],
-  ['strengths', 'what I bring to a team'],
-  ['platform', 'AI architecture, prototype to production'],
-  ['scale', 'scale delivery with agentic AI'],
-  ['ask', 'ask my AI twin a question'],
-  ['experience', 'where I have worked'],
-  ['skills', 'stack, practices and certifications'],
-  ['resume', 'download the PDF'],
-  ['fit', 'check your role against my experience'],
-  ['contact', 'how to reach me'],
-  ['clear', 'clear the screen'],
-];
+const HELP: Record<Lang, [Command, string][]> = {
+  en: [
+    ['about', 'who I am'],
+    ['strengths', 'what I bring to a team'],
+    ['platform', 'AI architecture, prototype to production'],
+    ['scale', 'scale delivery with agentic AI'],
+    ['ask', 'ask my AI twin a question'],
+    ['experience', 'where I have worked'],
+    ['skills', 'stack, practices and certifications'],
+    ['resume', 'download the PDF'],
+    ['fit', 'check your role against my experience'],
+    ['contact', 'how to reach me'],
+    ['clear', 'clear the screen'],
+  ],
+  es: [
+    ['about', 'quién soy'],
+    ['strengths', 'lo que aporto a un equipo'],
+    ['platform', 'arquitectura de IA, del prototipo a producción'],
+    ['scale', 'escala tu entrega con IA agéntica'],
+    ['ask', 'hazle una pregunta a mi gemelo de IA'],
+    ['experience', 'dónde he trabajado'],
+    ['skills', 'stack, prácticas y certificaciones'],
+    ['resume', 'descarga el PDF'],
+    ['fit', 'compara tu vacante con mi experiencia'],
+    ['contact', 'cómo contactarme'],
+    ['clear', 'limpia la pantalla'],
+  ],
+};
 
-const notFound = (word: string): CommandResult => ({
+/** Human-readable terminal copy. Shell/program messages stay in English on purpose. */
+const T = {
+  en: {
+    tryHelp: "Try 'help'.",
+    tryLs: 'Try: ls ~',
+    commands: 'Commands:',
+    promptsHint: "Each section's $ prompt works here too, e.g. cat ~/about.md",
+    certs: 'Anthropic-trained · Azure certified',
+    aboutMe: 'about me',
+    whatIBring: 'what I bring',
+    details: 'details',
+    watchSprint: 'watch a sprint play out',
+    twinInProgress: 'ai twin · in progress',
+    twinBody: "I'm still building the assistant that answers as me. Try the sample questions, or write to me.",
+    openAsk: 'open Ask me',
+    earlierFirms: 'Earlier firms',
+    fullHistory: 'full history',
+    certifications: 'certifications',
+    fetching: (f: string) => `Fetching ${f} ...`,
+    downloadPdf: 'download the PDF',
+    fitInProgress: 'fit check · in progress',
+    fitBody: "Paste your job posting in Fit check, or send it to me and I'll tell you myself where I match.",
+    openFit: 'open Fit check',
+    replyWithin: (t: string) => `I usually reply within ${t}.`,
+    writeToMe: 'write to me',
+    sudoGranted: 'Permission granted. Opening a direct line…',
+    sudoDenied: 'recruiter is not in the sudoers file. This incident will be reported.',
+  },
+  es: {
+    tryHelp: "Prueba 'help'.",
+    tryLs: 'Prueba: ls ~',
+    commands: 'Comandos:',
+    promptsHint: 'El prompt $ de cada sección también funciona aquí, p. ej. cat ~/about.md',
+    certs: 'Formación de Anthropic · Certificado en Azure',
+    aboutMe: 'sobre mí',
+    whatIBring: 'lo que aporto',
+    details: 'detalles',
+    watchSprint: 'mira cómo se desarrolla un sprint',
+    twinInProgress: 'gemelo de IA · en construcción',
+    twinBody: 'Todavía estoy construyendo el asistente que responde como yo. Prueba las preguntas de ejemplo o escríbeme.',
+    openAsk: 'abrir Pregúntame',
+    earlierFirms: 'Empresas anteriores',
+    fullHistory: 'historial completo',
+    certifications: 'certificaciones',
+    fetching: (f: string) => `Descargando ${f} ...`,
+    downloadPdf: 'descarga el PDF',
+    fitInProgress: 'fit check · en construcción',
+    fitBody: 'Pega tu vacante en ¿Encajo en tu vacante?, o envíamela y yo mismo te digo en qué encajo.',
+    openFit: 'abrir ¿Encajo en tu vacante?',
+    replyWithin: (t: string) => `Normalmente respondo en ${t}.`,
+    writeToMe: 'escríbeme',
+    sudoGranted: 'Permiso concedido. Abriendo una línea directa…',
+    sudoDenied: 'recruiter no está en el archivo sudoers. Este incidente será reportado.',
+  },
+};
+
+/** Spanish aliases, for convenience only; the chips and help keep the English command names. */
+const ALIASES: Record<string, Command> = {
+  ayuda: 'help',
+  contacto: 'contact',
+  limpiar: 'clear',
+};
+
+const notFound = (word: string, lang: Lang): CommandResult => ({
   lines: [
     { text: `zsh: command not found: ${word}`, tone: 'red' },
-    { text: "Try 'help'.", tone: 'muted' },
+    { text: T[lang].tryHelp, tone: 'muted' },
   ],
 });
 
@@ -81,7 +160,7 @@ const notFound = (word: string): CommandResult => ({
  * prompt shown above each section (`cat ~/about.md`, `git log --oneline career`, …),
  * with or without a leading `$ ` copied from the page.
  */
-function resolve(input: string): { cmd: Command | 'sudo' | null; args: string; error?: CommandResult } {
+function resolve(input: string, lang: Lang): { cmd: Command | 'sudo' | null; args: string; error?: CommandResult } {
   const text = input
     .trim()
     .replace(/^\$\s*/, '')
@@ -92,6 +171,7 @@ function resolve(input: string): { cmd: Command | 'sudo' | null; args: string; e
   const a = args.toLowerCase();
 
   if ((COMMANDS as readonly string[]).includes(w)) return { cmd: w as Command, args };
+  if (Object.hasOwn(ALIASES, w)) return { cmd: ALIASES[w], args };
   switch (w) {
     case 'whoami':
       return { cmd: 'about', args };
@@ -104,7 +184,7 @@ function resolve(input: string): { cmd: Command | 'sudo' | null; args: string; e
       return {
         cmd: null,
         args,
-        error: { lines: [{ text: file ? `cat: ${file}: No such file or directory` : 'usage: cat <file>', tone: 'red' }, { text: 'Try: ls ~', tone: 'muted' }] },
+        error: { lines: [{ text: file ? `cat: ${file}: No such file or directory` : 'usage: cat <file>', tone: 'red' }, { text: T[lang].tryLs, tone: 'muted' }] },
       };
     }
     case 'ls': {
@@ -145,22 +225,23 @@ function resolve(input: string): { cmd: Command | 'sudo' | null; args: string; e
     case 'sudo':
       return { cmd: 'sudo', args };
     default:
-      return { cmd: null, args, error: word ? notFound(word) : { lines: [] } };
+      return { cmd: null, args, error: word ? notFound(word, lang) : { lines: [] } };
   }
 }
 
 /** Pure command interpreter: no DOM, easy to test. */
-export function runCommand(raw: string, r: Resume): CommandResult {
-  const { cmd, args, error } = resolve(raw);
+export function runCommand(raw: string, r: Resume, lang: Lang = 'en'): CommandResult {
+  const t = pick(lang, T);
+  const { cmd, args, error } = resolve(raw, lang);
   if (error) return error;
 
   switch (cmd) {
     case 'help':
       return {
         lines: [
-          { text: 'Commands:', tone: 'text' },
-          ...HELP.map(([c, d]) => ({ text: `${pad(c, 12)}${d}`, indent: true })),
-          { text: "Each section's $ prompt works here too, e.g. cat ~/about.md", tone: 'muted' },
+          { text: t.commands, tone: 'text' },
+          ...HELP[lang].map(([c, d]) => ({ text: `${pad(c, 12)}${d}`, indent: true })),
+          { text: t.promptsHint, tone: 'muted' },
         ],
       };
     case 'about':
@@ -168,15 +249,15 @@ export function runCommand(raw: string, r: Resume): CommandResult {
         lines: [
           { text: `${r.person.name} — ${r.person.currentRole}`, tone: 'pink' },
           { text: r.person.intro, tone: 'text' },
-          { text: `${r.education.degree} · Anthropic-trained · Azure certified`, tone: 'muted' },
-          { text: 'about me', tone: 'cyan', href: '#about' },
+          { text: `${r.education.degree} · ${t.certs}`, tone: 'muted' },
+          { text: t.aboutMe, tone: 'cyan', href: '#about' },
         ],
       };
     case 'strengths':
       return {
         lines: [
           ...r.strengths.map((s) => ({ text: `${s.key}/`, tone: 'text' as Tone, indent: true })),
-          { text: 'what I bring', tone: 'cyan', href: '#strengths' },
+          { text: t.whatIBring, tone: 'cyan', href: '#strengths' },
         ],
       };
     case 'platform':
@@ -184,7 +265,7 @@ export function runCommand(raw: string, r: Resume): CommandResult {
         lines: [
           { text: r.platform.title, tone: 'cyan' },
           ...r.platform.capabilities.map((c) => ({ text: `${c.key.padEnd(11)} ${c.proof}`, tone: 'text' as Tone })),
-          { text: 'details', tone: 'cyan', href: '#platform' },
+          { text: t.details, tone: 'cyan', href: '#platform' },
         ],
       };
     case 'scale':
@@ -192,7 +273,7 @@ export function runCommand(raw: string, r: Resume): CommandResult {
         lines: [
           { text: r.harness.title, tone: 'cyan' },
           { text: r.harness.intro, tone: 'text' },
-          { text: 'watch a sprint play out', tone: 'cyan', href: '#scale' },
+          { text: t.watchSprint, tone: 'cyan', href: '#scale' },
         ],
       };
     case 'ask': {
@@ -201,13 +282,13 @@ export function runCommand(raw: string, r: Resume): CommandResult {
       return {
         lines: q && !placeholder
           ? [
-              { text: 'ai twin · in progress', tone: 'amber' },
-              { text: "I'm still building the assistant that answers as me. Try the sample questions, or write to me.", tone: 'text' },
-              { text: 'open Ask me', tone: 'cyan', href: '#ask' },
+              { text: t.twinInProgress, tone: 'amber' },
+              { text: t.twinBody, tone: 'text' },
+              { text: t.openAsk, tone: 'cyan', href: '#ask' },
             ]
           : [
               { text: 'usage: ask gerardo "<your question>"', tone: 'muted' },
-              { text: 'open Ask me', tone: 'cyan', href: '#ask' },
+              { text: t.openAsk, tone: 'cyan', href: '#ask' },
             ],
       };
     }
@@ -215,33 +296,33 @@ export function runCommand(raw: string, r: Resume): CommandResult {
       return {
         lines: [
           ...r.experience.map((j) => ({
-            text: `${pad(j.start.slice(-4), 6)}${pad(j.company === 'Earlier' ? 'Earlier firms' : j.company, 25)}${j.role}`,
+            text: `${pad(j.start.slice(-4), 6)}${pad(j.company === 'Earlier' ? t.earlierFirms : j.company, 25)}${j.role}`,
             tone: 'text' as Tone,
           })),
-          { text: 'full history', tone: 'cyan', href: '#experience' },
+          { text: t.fullHistory, tone: 'cyan', href: '#experience' },
         ],
       };
     case 'skills':
       return {
         lines: [
           ...r.skills.map((g) => ({ text: `${pad(g.group + '/', 15)}${g.items.join(' · ')}`, tone: 'text' as Tone })),
-          { text: 'certifications', tone: 'cyan', href: '#skills' },
+          { text: t.certifications, tone: 'cyan', href: '#skills' },
         ],
       };
     case 'resume':
       return {
         lines: [
-          { text: `Fetching ${r.person.handle}-resume.pdf ...`, tone: 'muted' },
+          { text: t.fetching(`${r.person.handle}-resume.pdf`), tone: 'muted' },
           { text: '[################################] 100%', tone: 'green' },
-          { text: 'download the PDF', tone: 'green', href: r.resumePdf.path },
+          { text: t.downloadPdf, tone: 'green', href: r.resumePdf.path },
         ],
       };
     case 'fit':
       return {
         lines: [
-          { text: 'fit check · in progress', tone: 'amber' },
-          { text: "Paste your job posting in Fit check, or send it to me and I'll tell you myself where I match.", tone: 'text' },
-          { text: 'open Fit check', tone: 'cyan', href: '#fit' },
+          { text: t.fitInProgress, tone: 'amber' },
+          { text: t.fitBody, tone: 'text' },
+          { text: t.openFit, tone: 'cyan', href: '#fit' },
         ],
       };
     case 'contact':
@@ -250,8 +331,8 @@ export function runCommand(raw: string, r: Resume): CommandResult {
           { text: `${pad('email', 10)}${r.contact.email}`, tone: 'text' },
           { text: `${pad('linkedin', 10)}${r.contact.linkedin.replace(/^https?:\/\/(www\.)?/, '')}`, tone: 'text' },
           { text: `${pad('github', 10)}${r.contact.github.replace(/^https?:\/\//, '')}`, tone: 'text' },
-          { text: `I usually reply within ${r.person.replyTime}.`, tone: 'muted' },
-          { text: 'write to me', tone: 'cyan', href: '#contact' },
+          { text: t.replyWithin(r.person.replyTime), tone: 'muted' },
+          { text: t.writeToMe, tone: 'cyan', href: '#contact' },
         ],
       };
     case 'sudo':
@@ -259,12 +340,12 @@ export function runCommand(raw: string, r: Resume): CommandResult {
         return {
           lines: [
             { text: '[sudo] password for recruiter: ********', tone: 'muted' },
-            { text: 'Permission granted. Opening a direct line…', tone: 'green' },
+            { text: t.sudoGranted, tone: 'green' },
           ],
           scrollTo: '#contact',
         };
       }
-      return { lines: [{ text: 'recruiter is not in the sudoers file. This incident will be reported.', tone: 'red' }] };
+      return { lines: [{ text: t.sudoDenied, tone: 'red' }] };
     case 'clear':
       return { lines: [], clear: true };
     default:

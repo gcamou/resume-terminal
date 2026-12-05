@@ -1,35 +1,77 @@
 ---
 // 3D view of the delivery lifecycle (WebGL, three.js). The scene itself lives in src/lib/delivery3d.ts
 // and is loaded only when this view is shown on a wide screen; phones keep the board view.
+import { getLang, pick } from '../i18n';
+
+const t = pick(getLang(Astro), {
+  en: {
+    canvas:
+      '3D simulation of a sprint: an orchestrator hands cards to agent sessions, a person approves each plan and merge, CI/CD runs, and changes deploy to production',
+    views: 'Camera views',
+    home: 'overview',
+    board: 'board',
+    agents: 'sessions',
+    you: 'you',
+    ship: 'ci/cd · prod',
+    waiting: 'waiting on you',
+    load: 'your load',
+    shipped: 'shipped',
+    warnTitle: 'Coffin corner.',
+    warn: 'More sessions than one person can review: approvals queue up and reviews get rushed.',
+    hint: 'drag · zoom · double-click',
+    fail: 'The 3D view is not available in this browser. The board view shows the same flow.',
+    activity: 'Activity',
+    activitySub: 'What is happening, in plain words.',
+  },
+  es: {
+    canvas:
+      'Simulación 3D de un sprint: un orquestador reparte tarjetas a sesiones de agentes, una persona aprueba cada plan y cada merge, corre el CI/CD y los cambios se despliegan a producción',
+    views: 'Vistas de cámara',
+    home: 'general',
+    board: 'board',
+    agents: 'sesiones',
+    you: 'tú',
+    ship: 'ci/cd · prod',
+    waiting: 'te esperan',
+    load: 'tu carga',
+    shipped: 'en prod',
+    warnTitle: 'Coffin corner.',
+    warn: 'Más sesiones de las que una persona puede revisar: las aprobaciones se acumulan y las revisiones se apresuran.',
+    hint: 'arrastra · zoom · doble clic',
+    fail: 'La vista 3D no está disponible en este navegador. La vista board muestra el mismo flujo.',
+    activity: 'Actividad',
+    activitySub: 'Lo que está pasando, en palabras simples.',
+  },
+});
 ---
 
-<div class="d3" data-d3 hidden>
+<div class="d3 dark-island" data-d3 hidden>
 <div class="d3-stage" data-d3-stage>
   <canvas
-    aria-label="3D simulation of a sprint: an orchestrator hands cards to agent sessions, a person approves each plan and merge, CI/CD runs, and changes deploy to production"
+    aria-label={t.canvas}
   ></canvas>
   <div class="d3-labels" data-labels aria-hidden="true"></div>
-  <div class="d3-hud mono" role="group" aria-label="Camera views">
-    <button type="button" data-d3-view="home" aria-pressed="true">overview</button>
-    <button type="button" data-d3-view="board" aria-pressed="false">board</button>
-    <button type="button" data-d3-view="agents" aria-pressed="false">sessions</button>
-    <button type="button" data-d3-view="you" aria-pressed="false">you</button>
-    <button type="button" data-d3-view="ship" aria-pressed="false">ci/cd · prod</button>
+  <div class="d3-hud mono" role="group" aria-label={t.views}>
+    <button type="button" data-d3-view="home" aria-pressed="true">{t.home}</button>
+    <button type="button" data-d3-view="board" aria-pressed="false">{t.board}</button>
+    <button type="button" data-d3-view="agents" aria-pressed="false">{t.agents}</button>
+    <button type="button" data-d3-view="you" aria-pressed="false">{t.you}</button>
+    <button type="button" data-d3-view="ship" aria-pressed="false">{t.ship}</button>
   </div>
   <div class="d3-stats mono" aria-live="off">
-    <span>waiting on you <b class="pk" data-d3-q>0</b></span>
-    <span>your load <b data-d3-load>0%</b><i class="d3-meter"><i data-d3-meter></i></i></span>
-    <span>shipped <b data-d3-ship>0</b></span>
+    <span>{t.waiting} <b class="pk" data-d3-q>0</b></span>
+    <span>{t.load} <b data-d3-load>0%</b><i class="d3-meter"><i data-d3-meter></i></i></span>
+    <span>{t.shipped} <b data-d3-ship>0</b></span>
   </div>
   <p class="d3-warn" data-d3-warn>
-    <b>Coffin corner.</b> More sessions than one person can review: approvals queue up and reviews get rushed.
+    <b>{t.warnTitle}</b> {t.warn}
   </p>
-  <p class="d3-hint mono">drag · zoom · double-click</p>
-  <p class="d3-fail" data-d3-fail hidden>The 3D view is not available in this browser. The board view shows the same flow.</p>
+  <p class="d3-hint mono">{t.hint}</p>
+  <p class="d3-fail" data-d3-fail hidden>{t.fail}</p>
 </div>
-<aside class="d3-activity" aria-label="Activity">
-  <h3>Activity</h3>
-  <p class="sub">What is happening, in plain words.</p>
+<aside class="d3-activity" aria-label={t.activity}>
+  <h3>{t.activity}</h3>
+  <p class="sub">{t.activitySub}</p>
   <ul class="d3-log" data-d3-log aria-live="off"></ul>
 </aside>
 </div>
@@ -60,7 +102,7 @@
     padding: 14px 14px 0;
     border: 1px solid var(--border);
     border-radius: 16px;
-    background: rgba(14, 30, 36, 0.6);
+    background: var(--surface); /* solid: in light mode a see-through panel turns grey */
   }
   .d3-activity h3 {
     margin: 0 0 2px;

@@ -1,5 +1,9 @@
 ---
-import { resume } from '../data/resume';
+import { getResume } from '../data/resume';
+import { getLang } from '../i18n';
+
+const lang = getLang(Astro);
+const resume = getResume(lang);
 import SectionHeader from './SectionHeader.astro';
 import { sectionPrompts } from '../lib/terminal';
 
@@ -8,7 +12,7 @@ const prompts = sectionPrompts(resume);
 ---
 
 <section id="skills" class="container section skills" aria-labelledby="skills-title">
-  <SectionHeader id="skills-title" prompt={prompts.skills} title="Skills & stack" />
+  <SectionHeader id="skills-title" prompt={prompts.skills} title={lang === 'es' ? 'Habilidades y stack' : 'Skills & stack'} />
 
   <div class="grid">
     {
@@ -83,7 +87,7 @@ const prompts = sectionPrompts(resume);
   .group li {
     padding: 3px 9px;
     border-radius: 6px;
-    background: #12272e;
+    background: var(--chip-bg);
     font-size: 13px;
   }
   .degree {

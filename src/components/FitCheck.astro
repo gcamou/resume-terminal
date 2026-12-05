@@ -1,60 +1,106 @@
 ---
 // Fit check: a recruiter drops a job posting and gets an honest match against Gerardo's experience.
 // Not live yet: "Check the fit" shows an "in progress" notice and points to the contact form.
-import { resume } from '../data/resume';
+import { getResume } from '../data/resume';
 import SectionHeader from './SectionHeader.astro';
 import { sectionPrompts } from '../lib/terminal';
+import { getLang, pick } from '../i18n';
 
+const lang = getLang(Astro);
+const resume = getResume(lang);
 const prompts = sectionPrompts(resume);
+const t = pick(lang, {
+  en: {
+    title: 'Am I a good fit for your role?',
+    lead: 'Drop the link to your job posting, or paste the description, and get an honest match against my experience: what lines up, and where the gaps are.',
+    modesLabel: 'Input type',
+    modeUrl: 'Paste a link',
+    modeText: 'Paste the text',
+    urlLabel: 'Job posting URL',
+    urlPlaceholder: 'https://company.com/careers/senior-engineer',
+    urlHelp: 'Works with most career pages. Behind a login (like some LinkedIn posts)? Paste the text instead.',
+    textLabel: 'Job description',
+    textPlaceholder: 'Paste the requirements here…',
+    limits: 'Your posting is only used for this check · 3 checks per day.',
+    run: 'Check the fit',
+    idle: 'waiting for a job posting',
+    idleHint: '→ the result shows a match %, matched requirements and honest gaps.',
+    progressTag: '▲ fit check · in progress',
+    progressBig: "Almost there. This tool isn't live yet.",
+    progressMuted:
+      "I'm still building the fit check. Meanwhile, send me the posting and I'll tell you myself, honestly, where I match and where I don't.",
+    send: 'Send it to me',
+    back: 'Back',
+  },
+  es: {
+    title: '¿Encajo en tu vacante?',
+    lead: 'Comparte el enlace de tu vacante o pega la descripción, y obtén una comparación honesta con mi experiencia: en qué coincido y dónde tengo brechas.',
+    modesLabel: 'Tipo de entrada',
+    modeUrl: 'Pegar un enlace',
+    modeText: 'Pegar el texto',
+    urlLabel: 'URL de la vacante',
+    urlPlaceholder: 'https://empresa.com/empleos/ingeniero-senior',
+    urlHelp: 'Funciona con la mayoría de las páginas de empleo. ¿Pide iniciar sesión (como algunas publicaciones de LinkedIn)? Mejor pega el texto.',
+    textLabel: 'Descripción del puesto',
+    textPlaceholder: 'Pega aquí los requisitos…',
+    limits: 'Tu vacante solo se usa para esta revisión · 3 revisiones por día.',
+    run: 'Revisar si encajo',
+    idle: 'esperando una vacante',
+    idleHint: '→ el resultado muestra un % de coincidencia, los requisitos que cumplo y las brechas, con honestidad.',
+    progressTag: '▲ fit check · en construcción',
+    progressBig: 'Ya casi. Esta herramienta todavía no está disponible.',
+    progressMuted:
+      'Todavía estoy construyendo el fit check. Mientras tanto, envíame la vacante y yo mismo te digo, con honestidad, en qué encajo y en qué no.',
+    send: 'Envíamela',
+    back: 'Regresar',
+  },
+});
 ---
 
 <section id="fit" class="container section fit" aria-labelledby="fit-title">
   <SectionHeader
     id="fit-title"
     prompt={prompts.fit}
-    title="Am I a good fit for your role?"
-    lead="Drop the link to your job posting, or paste the description, and get an honest match against my experience: what lines up, and where the gaps are."
+    title={t.title}
+    lead={t.lead}
   />
 
   <div class="grid" data-fit>
     <div class="panel card">
-      <div class="modes" role="group" aria-label="Input type">
-        <button type="button" data-mode="url" aria-pressed="true">Paste a link</button>
-        <button type="button" data-mode="text" aria-pressed="false">Paste the text</button>
+      <div class="modes" role="group" aria-label={t.modesLabel}>
+        <button type="button" data-mode="url" aria-pressed="true">{t.modeUrl}</button>
+        <button type="button" data-mode="text" aria-pressed="false">{t.modeText}</button>
       </div>
       <div class="field" data-field="url">
-        <label for="fit-url">Job posting URL</label>
-        <input id="fit-url" class="mono" type="url" inputmode="url" placeholder="https://company.com/careers/senior-engineer" />
-        <span class="help">Works with most career pages. Behind a login (like some LinkedIn posts)? Paste the text instead.</span>
+        <label for="fit-url">{t.urlLabel}</label>
+        <input id="fit-url" class="mono" type="url" inputmode="url" placeholder={t.urlPlaceholder} />
+        <span class="help">{t.urlHelp}</span>
       </div>
       <div class="field" data-field="text" hidden>
-        <label for="fit-text">Job description</label>
-        <textarea id="fit-text" rows="7" placeholder="Paste the requirements here…"></textarea>
+        <label for="fit-text">{t.textLabel}</label>
+        <textarea id="fit-text" rows="7" placeholder={t.textPlaceholder}></textarea>
       </div>
       <div class="row">
-        <span class="help">Your posting is only used for this check · 3 checks per day.</span>
+        <span class="help">{t.limits}</span>
         <button type="button" class="btn btn-primary" data-run disabled>
           <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
-          Check the fit
+          {t.run}
         </button>
       </div>
     </div>
 
     <div class="out" aria-live="polite">
       <div class="idle mono" data-idle>
-        <span>waiting for a job posting<span class="cursor" aria-hidden="true"></span></span>
-        <span>→ the result shows a match %, matched requirements and honest gaps.</span>
+        <span>{t.idle}<span class="cursor" aria-hidden="true"></span></span>
+        <span>{t.idleHint}</span>
       </div>
       <div class="progress" data-progress role="status" hidden>
-        <p class="mono tag">▲ fit check · in progress</p>
-        <p class="big">Almost there. This tool isn't live yet.</p>
-        <p class="muted">
-          I'm still building the fit check. Meanwhile, send me the posting and I'll tell you myself, honestly, where I
-          match and where I don't.
-        </p>
+        <p class="mono tag">{t.progressTag}</p>
+        <p class="big">{t.progressBig}</p>
+        <p class="muted">{t.progressMuted}</p>
         <div class="actions">
-          <a class="btn btn-primary" href="#contact" data-send>Send it to me</a>
-          <button type="button" class="btn btn-ghost" data-back>Back</button>
+          <a class="btn btn-primary" href="#contact" data-send>{t.send}</a>
+          <button type="button" class="btn btn-ghost" data-back>{t.back}</button>
         </div>
       </div>
     </div>
@@ -143,7 +189,7 @@ const prompts = sectionPrompts(resume);
     cursor: pointer;
   }
   .modes button[aria-pressed='true'] {
-    background: #163038;
+    background: var(--pressed);
     color: var(--text);
   }
   .modes button:focus-visible {
@@ -168,7 +214,7 @@ const prompts = sectionPrompts(resume);
     min-height: 48px;
     padding: 0 14px;
     border-radius: 10px;
-    border: 1px solid #2a4650;
+    border: 1px solid var(--field-border);
     background: var(--bg);
     color: var(--text);
     font: inherit;
@@ -180,7 +226,7 @@ const prompts = sectionPrompts(resume);
   }
   input::placeholder,
   textarea::placeholder {
-    color: #6f878e;
+    color: var(--placeholder);
   }
   input:focus-visible,
   textarea:focus-visible {
@@ -199,7 +245,7 @@ const prompts = sectionPrompts(resume);
     justify-content: space-between;
   }
   .btn[disabled] {
-    background: #1b3640;
+    background: var(--disabled-bg);
     color: var(--dim);
     cursor: not-allowed;
     box-shadow: none;
@@ -212,7 +258,7 @@ const prompts = sectionPrompts(resume);
     padding: 28px;
     border-radius: 16px;
     border: 1px solid var(--border-strong);
-    background: rgba(9, 30, 36, 0.92);
+    background: var(--panel);
     display: flex;
     flex-direction: column;
   }

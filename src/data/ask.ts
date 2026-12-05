@@ -1,6 +1,9 @@
 // Sample answers for the "Ask me" section while the RAG assistant is being built.
 // Every claim comes from content already published on gcamou.io, and each one cites its section.
 // Voice: first person, because the assistant is Gerardo's AI twin; it is always labelled as AI.
+// `askRolesEs` mirrors `askRoles` (same ids and structure) in Latin American Spanish.
+
+import type { Lang } from '../i18n';
 
 export interface AskSource {
   where: string;
@@ -147,3 +150,131 @@ export const askRoles: AskRole[] = [
     ],
   },
 ];
+
+export const askRolesEs: AskRole[] = [
+  {
+    id: 'recruiter',
+    label: 'Reclutador',
+    answers: [
+      {
+        id: 'teams',
+        question: '¿Has liderado equipos distribuidos?',
+        answer: [
+          'Sí. He liderado o trabajado con equipos en 14 países, más de 40 ingenieros en total ',
+          1,
+          '. Recientemente: un equipo de 10 personas en Pakistán que construye software para cooperativas de ahorro y crédito en Technologia Corporation ',
+          2,
+          ', y un equipo de 7 personas entre EE. UU. y Pakistán en Base22, donde soy responsable de la arquitectura y dirijo los releases ',
+          3,
+          '.',
+        ],
+        sources: [
+          { where: 'Sobre mí', title: 'Equipos en 14 países', href: '#about' },
+          { where: 'Experiencia', title: 'Technologia Corporation · 2022–2026', href: '#experience' },
+          { where: 'Experiencia', title: 'Base22 · 2026–presente', href: '#experience' },
+        ],
+      },
+      {
+        id: 'industries',
+        question: '¿En qué industrias has trabajado?',
+        answer: [
+          'En siete: gobierno, servicios financieros y cooperativas de ahorro y crédito, seguros, salud, retail, educación y manufactura ',
+          1,
+          '. En planta, desarrollé el software de control para máquinas formadoras de vidrio, con SCADA sobre OPC UA ',
+          2,
+          '.',
+        ],
+        sources: [
+          { where: 'Inicio', title: 'Introducción', href: '#top' },
+          { where: 'Experiencia', title: 'FAMA · 2016–2019', href: '#experience' },
+        ],
+      },
+      {
+        id: 'where',
+        question: '¿Dónde vives? ¿Trabajas de forma remota?',
+        answer: ['Vivo en Arizona, EE. UU., y trabajo de forma remota ', 1, '. Mis equipos han abarcado América, Europa y Asia ', 2, '.'],
+        sources: [
+          { where: 'Inicio', title: 'Ubicación', href: '#top' },
+          { where: 'Sobre mí', title: 'Equipos en 14 países', href: '#about' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'leader',
+    label: 'Líder de ingeniería',
+    answers: [
+      {
+        id: 'safety',
+        question: '¿Cómo mantienes seguros a los agentes de IA en producción?',
+        answer: [
+          'Mis agentes planean, programan, prueban y revisan, pero una persona aprueba cada plan y cada merge ',
+          1,
+          '. Un agente solo bloquea merges cuando alcanza más de 90% de coincidencia con los revisores humanos, y agentes especializados revisan seguridad, privacidad y accesibilidad ',
+          2,
+          '.',
+        ],
+        sources: [
+          { where: 'Escala tu entrega', title: 'El ciclo de vida y sus puntos de control humanos', href: '#scale' },
+          { where: 'Experiencia', title: 'Base22 · gobernanza con humanos en el ciclo', href: '#experience' },
+        ],
+      },
+      {
+        id: 'legacy',
+        question: '¿Has modernizado sistemas legacy?',
+        answer: [
+          'Es el hilo conductor de mi carrera. Encabecé la evolución de un monolito hacia APIs REST y una arquitectura orientada a SaaS, con ~80% de la migración a Azure completada ',
+          1,
+          '. Antes, reduje los despliegues para más de 350 clientes de cerca de un mes de trabajo manual a menos de una hora ',
+          2,
+          '.',
+        ],
+        sources: [
+          { where: 'Experiencia', title: 'Technologia Corporation · 2022–2026', href: '#experience' },
+          { where: 'Experiencia', title: 'Arte Digital · 2020–2021', href: '#experience' },
+        ],
+      },
+      {
+        id: 'clients',
+        question: '¿Para qué bancos has trabajado?',
+        refusal: true,
+        answer: [
+          'Mantengo confidenciales los nombres de mis clientes, así que no los voy a mencionar aquí. Lo que sí puedo compartir es el sector: he construido y modernizado plataformas para bancos, cooperativas de ahorro y crédito, empresas de servicios financieros y aseguradoras ',
+          1,
+          '. Con gusto platicamos del trabajo en sí en una entrevista.',
+        ],
+        sources: [{ where: 'Inicio', title: 'Introducción', href: '#top' }],
+      },
+    ],
+  },
+  {
+    id: 'engineer',
+    label: 'Ingeniero',
+    answers: [
+      {
+        id: 'stack',
+        question: '¿Cuál es tu stack del día a día?',
+        answer: [
+          'Principalmente C# y .NET 8, ASP.NET MVC, APIs REST y Entity Framework, con React y TypeScript en el front end ',
+          1,
+          '. Del lado de IA: Claude Code, MCP, agent skills y evals con LLM-as-judge ',
+          2,
+          '.',
+        ],
+        sources: [
+          { where: 'Habilidades', title: 'Backend · Frontend', href: '#skills' },
+          { where: 'Habilidades', title: 'IA agéntica', href: '#skills' },
+        ],
+      },
+      {
+        id: 'code',
+        question: '¿Todavía programas?',
+        answer: ['Todos los días. Soy un arquitecto que nunca dejó de programar, y construí mis plataformas de entrega agéntica con mis propias manos ', 1, '.'],
+        sources: [{ where: 'Sobre mí', title: 'Un arquitecto que nunca dejó de programar', href: '#about' }],
+      },
+    ],
+  },
+];
+
+/** The sample Q&A for a language. */
+export const getAskRoles = (lang: Lang): AskRole[] => (lang === 'es' ? askRolesEs : askRoles);

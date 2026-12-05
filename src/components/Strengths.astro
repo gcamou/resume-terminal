@@ -1,12 +1,16 @@
 ---
-import { resume } from '../data/resume';
+import { getResume } from '../data/resume';
+import { getLang } from '../i18n';
+
+const lang = getLang(Astro);
+const resume = getResume(lang);
 import SectionHeader from './SectionHeader.astro';
 import { sectionPrompts } from '../lib/terminal';
 const prompts = sectionPrompts(resume);
 ---
 
 <section id="strengths" class="container section strengths" aria-labelledby="strengths-title">
-  <SectionHeader id="strengths-title" prompt={prompts.strengths} title="What I bring to a team." />
+  <SectionHeader id="strengths-title" prompt={prompts.strengths} title={lang === 'es' ? 'Lo que aporto a un equipo.' : 'What I bring to a team.'} />
 
   <div class="cards">
     {

@@ -1,6 +1,8 @@
-/* Design tokens — taken from the approved canvas design (dark, Solarized-derived). */
+/* Design tokens — Solarized-derived. Dark is the default; [data-theme="light"] on <html> switches
+   to Solarized-light surfaces, and [data-accent] picks one of four accents. Components use the
+   semantic names below (--cyan is "the accent", --pink "the secondary"), never raw colours. */
 :root {
-  --nav-h: 76px; /* desktop nav height: 24px padding top and bottom + 28px logo row */
+  --nav-h: 85px; /* desktop nav height: 24px padding top and bottom + the 37px settings row */
   color-scheme: dark;
 
   /* surfaces */
@@ -9,18 +11,37 @@
   --surface-2: #10242b;
   --border: #17323b;
   --border-strong: #1f3a44;
+  --panel: rgba(9, 30, 36, 0.92); /* terminal, chat, dialogs */
+  --card-bg: rgba(15, 30, 36, 0.6); /* cards over the dotted page */
+  --chip-bg: #12272e;
+  --pressed: #163038; /* selected segment in a toggle */
+  --field-border: #2a4650;
+  --disabled-bg: #1b3640;
+  --band: rgba(15, 30, 36, 0.6);
+  --band-border: #16303a;
+  --dot: rgba(79, 214, 196, 0.09); /* page background dot grid */
+  --scrim: rgba(3, 10, 12, 0.72);
+  --shadow: rgba(0, 0, 0, 0.55);
 
   /* text (all ≥ 4.5:1 on --bg) */
   --text: #e7eef0;
   --text-soft: #c9d6d9;
   --muted: #9ab0b6;
   --dim: #7f979e;
+  --placeholder: #6f878e;
 
-  /* accents */
-  --cyan: #4fd6c4;
-  --pink: #f27ab8;
-  --green: #b5cc5e;
-  --amber: #f5b85a;
+  /* accent palette as it reads in this mode (swatches and [data-accent] use these) */
+  --accent-cyan: #4fd6c4;
+  --accent-pink: #f27ab8;
+  --accent-green: #b5cc5e;
+  --accent-amber: #f5b85a;
+
+  /* semantic accents: --cyan is the accent, --pink the secondary; both follow [data-accent] */
+  --cyan: var(--accent-cyan);
+  --cyan-hover: #8be8db;
+  --pink: var(--accent-pink);
+  --green: var(--accent-green);
+  --amber: var(--accent-amber);
   --red: #ff8a80;
   --on-accent: #06272a;
 
@@ -33,6 +54,93 @@
   --container: 1200px;
   --gutter: 32px;
   --radius: 12px;
+}
+
+/* Light: Solarized-light paper with deeper accents so text keeps 4.5:1. */
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #fbf7ee;
+  --surface: #f4eee1;
+  --surface-2: #efe7d6;
+  --border: #e3dac6;
+  --border-strong: #d5cab2;
+  --panel: rgba(253, 250, 243, 0.96);
+  --card-bg: rgba(255, 253, 247, 0.75);
+  --chip-bg: #efe8d8;
+  --pressed: #e4dcc9;
+  --field-border: #cfc4ab;
+  --disabled-bg: #e9e2d2;
+  --band: rgba(244, 238, 225, 0.85);
+  --band-border: #e3dac6;
+  --dot: rgba(15, 110, 102, 0.1);
+  --scrim: rgba(40, 36, 28, 0.45);
+  --shadow: rgba(60, 50, 30, 0.18);
+
+  --text: #182a30;
+  --text-soft: #2c3f45;
+  --muted: #4d5f64;
+  --dim: #5b6b70;
+  --placeholder: #7a878a;
+
+  --accent-cyan: #0f7266;
+  --accent-pink: #b02f74;
+  --accent-green: #56691a;
+  --accent-amber: #8f5500;
+  --cyan-hover: #0b5a51;
+  --red: #b3261e;
+  --on-accent: #ffffff;
+}
+
+/* A region that stays dark in both modes (the WebGL scene is a lit "screen"): it re-declares the
+   dark tokens, with the bright accents, for everything inside it. */
+.dark-island {
+  color-scheme: dark;
+  --bg: #0a1418;
+  --surface: #0e1e24;
+  --surface-2: #10242b;
+  --border: #17323b;
+  --border-strong: #1f3a44;
+  --panel: rgba(9, 30, 36, 0.92);
+  --card-bg: rgba(15, 30, 36, 0.6);
+  --chip-bg: #12272e;
+  --pressed: #163038;
+  --field-border: #2a4650;
+  --disabled-bg: #1b3640;
+  --shadow: rgba(0, 0, 0, 0.55);
+  --text: #e7eef0;
+  --text-soft: #c9d6d9;
+  --muted: #9ab0b6;
+  --dim: #7f979e;
+  --accent-cyan: #4fd6c4;
+  --accent-pink: #f27ab8;
+  --accent-green: #b5cc5e;
+  --accent-amber: #f5b85a;
+  --cyan: var(--accent-cyan);
+  --pink: var(--accent-pink);
+  --green: var(--accent-green);
+  --amber: var(--accent-amber);
+  --red: #ff8a80;
+  --cyan-hover: #8be8db;
+  --on-accent: #06272a;
+  color: var(--text);
+}
+
+/* Accent choice: the chosen colour becomes the accent; the secondary moves off it. */
+:root[data-accent='pink'],
+:root[data-accent='pink'] .dark-island {
+  --cyan: var(--accent-pink);
+  --pink: var(--accent-cyan);
+  --cyan-hover: color-mix(in srgb, var(--accent-pink) 70%, var(--text));
+}
+:root[data-accent='green'],
+:root[data-accent='green'] .dark-island {
+  --cyan: var(--accent-green);
+  --cyan-hover: color-mix(in srgb, var(--accent-green) 70%, var(--text));
+}
+:root[data-accent='amber'],
+:root[data-accent='amber'] .dark-island {
+  --cyan: var(--accent-amber);
+  --cyan-hover: color-mix(in srgb, var(--accent-amber) 70%, var(--text));
 }
 
 @media (max-width: 600px) {
@@ -71,7 +179,7 @@ a {
 }
 
 a:hover {
-  color: #8be8db;
+  color: var(--cyan-hover);
 }
 
 :focus-visible {

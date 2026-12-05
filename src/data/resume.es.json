@@ -1,0 +1,333 @@
+{
+  "person": {
+    "name": "Gerardo Camou",
+    "handle": "gcamou",
+    "title": "Lead AI Architect",
+    "headline": "Lead AI Architect · Ingeniería con agentes de IA · .NET / Azure",
+    "tagline": "Arquitecto de software que construye plataformas de entrega con agentes de IA, gobernadas, seguras y en cumplimiento normativo.",
+    "intro": "Más de 20 años creando la arquitectura y modernizando software en gobierno, servicios financieros y cooperativas de ahorro y crédito, seguros, salud, retail, educación y manufactura, siempre como parte de los equipos que lo construyen y lo operan. Hoy lidero la arquitectura de una plataforma de entrega donde agentes de IA llevan código a producción bajo gobernanza human-in-the-loop (supervisión humana).",
+    "focus": ["modernización de sistemas legados", "DevOps y CI/CD", "arquitectura limpia", "liderazgo de equipos", "control industrial", "IA con agentes"],
+    "currentRole": "Lead AI Architect en Base22",
+    "location": "Arizona, EE. UU. · remoto",
+    "replyTime": "1 día hábil",
+    "languages": ["Español — nativo", "Inglés — profesional completo"]
+  },
+  "contact": {
+    "email": "pingme@gcamou.io",
+    "website": "https://gcamou.io",
+    "linkedin": "https://www.linkedin.com/in/gerardogabrielcamou/",
+    "github": "https://github.com/gcamou"
+  },
+  "summary": "Arquitecto de IA con más de 20 años construyendo y llevando a producción software de misión crítica. Creador de una plataforma de entrega de software con agentes de IA, adoptada por dos organizaciones, donde los agentes llevan el trabajo del ticket al merge bajo gobernanza human-in-the-loop, con revisión de seguridad, privacidad y accesibilidad integrada. Experiencia modernizando plataformas .NET y Azure a gran escala (más de 300 cooperativas de ahorro y crédito), llevando a producción funcionalidades de RAG y liderando equipos distribuidos en EE. UU., Latinoamérica, Europa y Asia.",
+  "about": [
+    "Soy arquitecto de software y, en el fondo, desarrollador. Desde 2005 he construido software para gobierno, finanzas, seguros, salud, retail, educación y manufactura, y sigo disfrutando lo mismo que el primer día: encontrar una mejor manera de resolver un problema.",
+    "En el camino he construido de todo: software de punto de venta para miles de tiendas, apps móviles de siniestros para aseguradoras, portales de gobierno, plataformas para cooperativas de ahorro y crédito y software de control para máquinas industriales. He ayudado a equipos a modernizar sistemas legados hacia una arquitectura limpia, con pruebas y entrega automatizada, y he dirigido equipos desde EE. UU. y México hasta Pakistán, Polonia, India y más.",
+    "Hoy lidero la ingeniería de IA con agentes: construyo el harness alrededor de los agentes de IA que programan (desarrollo guiado por especificaciones, orquestación multiagente con Claude Code y MCP, evals con LLM-as-judge y puntos de control human-in-the-loop) para que los agentes puedan planear, escribir, revisar y probar código que sea seguro hacer merge.",
+    "Cuando no estoy trabajando, estoy con mi esposa y mis hijos. El tiempo con ellos es lo que más me importa."
+  ],
+  "strengths": [
+    {
+      "key": "modernization",
+      "paragraphs": [
+        "La tecnología avanza más rápido cada año, y los sistemas de los que dependen las empresas se quedan atrás igual de rápido. La mejora continua ya no es opcional, y llevar la IA a la forma en que se construye software ahora es parte de ella. Me he integrado a equipos justo en ese punto (monolitos legados, despliegues manuales, poco DevOps o pocas prácticas compartidas) y he trabajado junto con ellos hacia una arquitectura limpia y con pruebas (Onion, SOLID, TDD) y una entrega automatizada.",
+        "Un problema con el que me sigo encontrando hoy, por sorprendente que parezca: cuando una empresa atiende a muchos clientes con el mismo producto y los releases son manuales, cada nuevo cliente se forma en la fila, y poner a todos al día puede tardar más de un mes. Con CI/CD y las herramientas adecuadas, lo hemos bajado a menos de una hora, con todos los clientes actualizados en paralelo."
+      ]
+    },
+    {
+      "key": "industrial",
+      "paragraphs": [
+        "Antes trabajé en una planta industrial, a cargo de la arquitectura de software de los sistemas de control de máquinas IS (máquinas de secciones individuales) en la industria del vidrio. Empezamos con sistemas SCADA conectados de forma nativa a los PLC y terminamos construyendo desde cero nuestro propio software de control de máquinas y de planta, basado en OPC UA."
+      ]
+    },
+    {
+      "key": "leadership",
+      "paragraphs": [
+        "He dirigido varios equipos, a veces al mismo tiempo, algunos de hasta diez personas. La mayoría estaban en ciudades de EE. UU. y México; otros estaban repartidos por el mundo: Latinoamérica (Argentina, Colombia, Costa Rica, Panamá y Venezuela), Europa (Francia y Polonia), Asia (China, India y Pakistán) y Oceanía (Australia y Nueva Zelanda)."
+      ]
+    }
+  ],
+  "stats": [
+    { "value": "20+", "label": "años construyendo y modernizando software" },
+    { "value": "7", "label": "industrias, de banca y gobierno a manufactura" },
+    { "value": "40+", "label": "ingenieros liderados, en equipos de 14 países" },
+    { "value": "2", "label": "plataformas de agentes de IA construidas desde cero" }
+  ],
+  "platform": {
+    "title": "Arquitectura de IA, del prototipo a producción.",
+    "intro": "Ayudo a empresas a construir y gobernar sistemas de IA que funcionen en el mundo real: agentes, RAG y funcionalidades con LLM conectados a las plataformas que ya operan, con la evaluación, los guardrails y la gobernanza que exige producción.",
+    "capabilities": [
+      {
+        "key": "agents",
+        "text": "Sistemas de IA con agentes: orquestación multiagente, uso de herramientas y flujos human-in-the-loop que automatizan procesos de negocio reales, no demos.",
+        "proof": "Claude Code · MCP · agent skills"
+      },
+      {
+        "key": "integration",
+        "text": "IA conectada a los sistemas que ya tienes: APIs, datos y plataformas legadas, para que los agentes y las funcionalidades con LLM trabajen dentro de los flujos existentes.",
+        "proof": ".NET · Azure · REST · Kafka · MCP"
+      },
+      {
+        "key": "rag",
+        "text": "RAG y funcionalidades con LLM en producción: recuperación, grounding y asistentes construidos sobre datos empresariales, con guardrails en los prompts.",
+        "proof": "Azure OpenAI · OpenAI · Anthropic API"
+      },
+      {
+        "key": "evals",
+        "text": "Evaluación y calidad que se pueden medir: evals automatizadas, LLM-as-judge y pruebas de regresión calibradas contra revisores humanos.",
+        "proof": "Precisión medida, no supuesta"
+      },
+      {
+        "key": "governance",
+        "text": "Guardrails, seguridad y gobernanza: permisos, bitácoras de auditoría, aprobación humana para decisiones críticas y prácticas de IA responsable.",
+        "proof": "SOC 2 · ISO 27001 · GDPR · CCPA · WCAG"
+      },
+      {
+        "key": "leadership",
+        "text": "Liderazgo técnico para adoptar IA: arquitecturas de referencia, estándares, CI/CD para IA y mentoría a los equipos mientras cambian su forma de trabajar.",
+        "proof": "20+ años de arquitectura · equipos en 14 países"
+      }
+    ]
+  },
+  "harness": {
+    "eyebrow": "Un ingeniero. El rendimiento de un equipo.",
+    "title": "Escala tu entrega con agentes de IA.",
+    "intro": "En promedio, un desarrollador entrega unas diez tareas en un sprint de dos semanas. Con un flujo de trabajo con agentes de IA, un ingeniero orquesta varias sesiones de agentes, cada una lleva una tarea del tablero a producción, y él aprueba las decisiones que importan. En la práctica, eso es aproximadamente de cinco a seis veces más resultados por ingeniero. Así funciona, y esto es lo que se necesita.",
+    "scenarios": {
+      "before": {
+        "label": "Sin IA",
+        "detail": "Un desarrollador, cada paso a mano",
+        "tasksPerSprint": 10
+      },
+      "after": {
+        "label": "Con agentes de IA",
+        "detail": "Un ingeniero orquestando sesiones de agentes de IA",
+        "defaultSessions": 4,
+        "maxSessions": 7,
+        "healthy": [
+          3,
+          5
+        ]
+      }
+    },
+    "stages": [
+      {
+        "key": "board",
+        "gate": false,
+        "text": "Se toma un ticket del tablero del equipo."
+      },
+      {
+        "key": "plan",
+        "gate": true,
+        "text": "El agente propone un plan; una persona lo aprueba."
+      },
+      {
+        "key": "code",
+        "gate": false,
+        "text": "El agente escribe el cambio en su propia rama."
+      },
+      {
+        "key": "tests",
+        "gate": false,
+        "text": "Se escriben y ejecutan pruebas unitarias y de regresión."
+      },
+      {
+        "key": "review",
+        "gate": false,
+        "text": "Revisores de IA verifican calidad, seguridad y accesibilidad."
+      },
+      {
+        "key": "ci/cd",
+        "gate": false,
+        "text": "El pipeline compila y verifica el cambio."
+      },
+      {
+        "key": "merge",
+        "gate": true,
+        "text": "Una persona aprueba el merge."
+      },
+      {
+        "key": "deploy",
+        "gate": false,
+        "text": "El pipeline lo despliega a producción."
+      }
+    ],
+    "curve": [
+      2.0,
+      3.5,
+      4.8,
+      5.8,
+      6.5,
+      6.9,
+      7.1
+    ],
+    "risks": [
+      {
+        "key": "cost",
+        "text": "Cada sesión de agente consume tokens y cómputo. Los resultados crecen, y la factura también: presupuéstalo y dale seguimiento."
+      },
+      {
+        "key": "bottleneck",
+        "text": "La persona se vuelve el cuello de botella. Pasando de cuatro o cinco sesiones, los planes y los merges se acumulan y la calidad de la revisión baja."
+      },
+      {
+        "key": "foundations",
+        "text": "Sin CI/CD, pruebas y guardrails sólidos, los agentes solo entregan bugs más rápido. Primero van los cimientos."
+      },
+      {
+        "key": "metrics",
+        "text": "Los agentes dividen el trabajo en tareas más pequeñas, así que el conteo de tareas se infla. Mide resultados, lead time y defectos, no tickets."
+      }
+    ],
+    "note": "Modelo ilustrativo basado en mi experiencia operando entrega con agentes de IA en producción; tus resultados dependen del código, del equipo y de los cimientos que ya tengas."
+  },
+  "experience": [
+    {
+      "company": "Base22",
+      "role": "Lead AI Architect — Agentic Engineering",
+      "location": "Remoto · EE. UU.",
+      "start": "jun 2026",
+      "end": "Actualidad",
+      "summary": "Construí desde cero una plataforma de entrega con agentes de IA donde los agentes llevan el trabajo del ticket al merge bajo gobernanza human-in-the-loop.",
+      "highlights": [
+        "Construí desde cero, como arquitecto, una plataforma de entrega de software con agentes de IA (33 skills, 58 releases en 4 meses): planeación, especificación, implementación, pull request, code review, QA en navegador y merge.",
+        "Implementé la gobernanza human-in-the-loop: los agentes solo bloquean merges después de lograr más del 90% de coincidencia con revisores humanos; se superó con 184/184 revisiones independientes y 4 agentes pasaron a ser puntos de control que bloquean el merge.",
+        "Integré el cumplimiento normativo al pipeline con agentes de revisión de seguridad (SOC 2 / ISO 27001), privacidad (GDPR / LGPD / CCPA) y accesibilidad (WCAG 2.1 AA / Section 508), entregando para plataformas digitales del sector público de EE. UU.",
+        "Automaticé el QA de punta a punta con agentes que manejan un navegador real (Playwright); telemetría a prueba de manipulación en 350 veredictos de agentes y 54 issues.",
+        "Lidero un equipo distribuido de 7 personas (EE. UU. y Pakistán); soy responsable de la arquitectura de la plataforma y dirijo los releases."
+      ],
+      "industry": "Plataformas digitales del sector público de EE. UU.",
+      "lead": "Lidero la arquitectura de una plataforma de entrega donde agentes de IA llevan código a producción bajo gobernanza human-in-the-loop, y al equipo que la construye.",
+      "logo": { "src": "/images/logos/base22.svg", "alt": "Base22" },
+      "stack": ["Claude Code", "MCP", "Agent skills", "LLM-as-judge evals", "Playwright", "Git worktrees", "GitHub", "GitLab", "Jira"]
+    },
+    {
+      "company": "Technologia Corporation",
+      "role": "Senior Software Architect / Full Stack Developer",
+      "location": "Peoria, Arizona",
+      "start": "jun 2022",
+      "end": "jun 2026",
+      "summary": "Arquitecto líder e ingeniero práctico de una suite de software para cooperativas de ahorro y crédito, incluida su plataforma principal, on-prem y en Azure.",
+      "highlights": [
+        "Transformé la entrega de 1–2 releases al año con despliegues manuales por cliente a CI/CD con builds de ~15 minutos y releases en menos de una hora.",
+        "Lideré la modernización de un monolito legado hacia APIs REST y una arquitectura alineada a SaaS, alcanzando ~80% de migración a Azure.",
+        "Llevé a producción funcionalidades de IA: un agente experto basado en RAG, además de módulos de asistente y notificaciones sobre Azure OpenAI / OpenAI con guardrails en los prompts.",
+        "Responsable de integraciones con terceros, incluido el procesamiento de pagos, LexisNexis y nsoftware.",
+        "Dirigí y fui mentor de un equipo distribuido de 10 personas en Pakistán."
+      ],
+      "industry": "Software para cooperativas de ahorro y crédito",
+      "logo": { "src": "/images/logos/technologia.png", "alt": "Technologia Corporation" },
+      "stack": ["C#", ".NET 8", ".NET Framework 4.7.2", "ASP.NET MVC", "WCF", "SignalR", "SQL Server / EF", "Azure", "Azure DevOps", "GitHub Actions", "Azure OpenAI"]
+    },
+    {
+      "company": "Tech Mahindra",
+      "role": "Solution Architect, LATAM",
+      "location": "Hermosillo, Sonora",
+      "start": "oct 2021",
+      "end": "jun 2022",
+      "summary": "Construí la arquitectura de integración multipaís para Brasil, Colombia, Panamá y México sobre Azure, REST, SOAP y Kafka, hasta la primera entrega a UAT.",
+      "highlights": [
+        "Definí una arquitectura de integración que conecta socios para cotizaciones y endosos en cuatro países.",
+        "Elaboré artefactos de arquitectura C4 y participé en la gobernanza de sprints con directivos en Atlanta, llevando el programa a su primera entrega de UAT y demo."
+      ],
+      "industry": "Seguros",
+      "logo": { "src": "/images/logos/tech-mahindra.svg", "alt": "Tech Mahindra" },
+      "stack": ["Azure", "REST", "SOAP", "Kafka", "C4 model"]
+    },
+    {
+      "company": "Arte Digital",
+      "role": "Software Architect",
+      "location": "Tijuana, Baja California",
+      "start": "sep 2020",
+      "end": "oct 2021",
+      "summary": "Lideré la modernización de dos CRM con Onion Architecture, TDD y SOLID (~3× de rendimiento) y reduje los despliegues para más de 350 clientes de un mes a menos de una hora.",
+      "highlights": [
+        "Arquitecto y líder técnico de dos CRM: admisiones y gestión de prospectos, y gestión documental orientada al cumplimiento normativo.",
+        "Lideré una modernización completa con Onion Architecture, TDD y SOLID, mejorando el rendimiento del equipo alrededor de 3×.",
+        "Automaticé los despliegues para más de 350 clientes, de ~1 mes de trabajo manual a menos de una hora con CI/CD (Octopus Deploy).",
+        "Construí automatización de flujos de trabajo con Azure Functions / Durable Functions y callbacks de SMS con Twilio.",
+        "Dirigí a 6 desarrolladores, además de UX y QA, sin dejar de programar."
+      ],
+      "industry": "SaaS educativo",
+      "note": "ahora Creative Software International",
+      "logo": { "src": "/images/logos/creative-software.png", "alt": "Creative Software International, formerly Arte Digital" },
+      "stack": ["Onion Architecture", "TDD", "SOLID", "Octopus Deploy", "Azure Functions", "Durable Functions", "Twilio"]
+    },
+    {
+      "company": "Hexaware",
+      "role": "Sr. Full Stack Software Engineer",
+      "location": "Monterrey, Nuevo León",
+      "start": "abr 2019",
+      "end": "sep 2020",
+      "summary": "Entregué apps en React y TypeScript sobre una plataforma de microservicios, construí componentes de seguridad 2FA/JWT y lideré un equipo de ~8 personas en Polonia.",
+      "highlights": [
+        "Entregué aplicaciones web en React y TypeScript con Storybook y Material UI sobre una plataforma de microservicios.",
+        "Construí componentes de seguridad reutilizables (2FA, JWT), optimicé el rendimiento de SQL e incorporé caché.",
+        "Lideré un proyecto con un equipo de ~8 personas en Polonia (QA, backend, UI/UX)."
+      ],
+      "industry": "Servicios profesionales",
+      "logo": { "src": "/images/logos/hexaware.svg", "alt": "Hexaware" },
+      "stack": ["React", "TypeScript", "Storybook", "Material UI", "Microservices", "JWT / 2FA", "SQL"]
+    },
+    {
+      "company": "FAMA",
+      "role": "Expert on Control Software",
+      "location": "Monterrey, Nuevo León",
+      "start": "ago 2016",
+      "end": "mar 2019",
+      "summary": "Responsable del software de control de máquinas formadoras de vidrio: SCADA sobre OPC UA para equipos con PLC y servomotores, dos equipos, un presupuesto de I+D de ~MXN 8M + ~USD 500K e implementaciones en tres plantas.",
+      "highlights": [
+        "Responsable de la plataforma de software para máquinas formadoras de vidrio de secciones individuales (IS), con SCADA y habilitación en la nube.",
+        "Construí un SCADA que integra equipos controlados por PLC sobre OPC UA, con historización, dashboards en tiempo real y alertas de paros no planeados.",
+        "Lideré dos equipos (5 + 4 ingenieros) y administré un presupuesto de I+D de ~MXN 8M + ~USD 500K.",
+        "Implementado en plantas de Toluca, Querétaro y Guadalajara."
+      ],
+      "industry": "Manufactura · maquinaria formadora de vidrio",
+      "logo": { "src": "/images/logos/fama.png", "alt": "FAMA by Vitro", "onBlue": true },
+      "stack": ["SCADA", "OPC UA", "ICONICS Genesis64", "Hyper Historian", "PLC integration"]
+    },
+    {
+      "company": "Earlier",
+      "role": "Software Architect · Sr. .NET Developer",
+      "location": "Monterrey y Hermosillo",
+      "start": "2005",
+      "end": "2016",
+      "summary": "Trabajo de consultoría para OXXO (más de 15,000 tiendas; cierre diario de 3 h a 1 h), ABA Seguros / Chubb, Carrier y otros.",
+      "highlights": [
+        "Intellego, para OXXO: XPOS para más de 15,000 tiendas; reduje el cierre diario de 3 horas a 1.",
+        "E-Software y Sahuro Consulting Group, para ABA Seguros / Chubb.",
+        "CDSI de México, para Carrier.",
+        "Sorteo Tec y Pacific Soft."
+      ],
+      "industry": "Retail · seguros · manufactura · sorteos",
+      "lead": "Once años en consultoras, creciendo de desarrollador a arquitecto.",
+      "stack": [".NET"]
+    }
+  ],
+  "skills": [
+    { "group": "agentic-ai", "items": ["Claude Code", "MCP", "Multi-agent orchestration", "Agent skills", "LLM-as-judge evals", "Human–agent calibration"] },
+    { "group": "ai-llm", "items": ["Anthropic API", "Azure OpenAI", "RAG", "Prompt guardrails"] },
+    { "group": "cloud-devops", "items": ["Azure", "GitHub Actions", "GitLab CI", "Azure DevOps", "CI/CD"] },
+    { "group": "backend", "items": ["C#", ".NET 8", "ASP.NET MVC", "REST APIs", "SignalR", "Entity Framework"] },
+    { "group": "frontend-data", "items": ["React", "TypeScript", "Material UI", "SQL Server", "Python"] },
+    { "group": "architecture", "items": ["Clean / Onion", "Microservices", "SOLID", "TDD", "C4", "TOGAF"] },
+    { "group": "compliance", "items": ["SOC 2 / ISO 27001", "GDPR / CCPA", "WCAG 2.1 AA", "Section 508"] }
+  ],
+  "certifications": [
+    { "name": "Anthropic — Claude Code in Action · Model Context Protocol · Claude with the Anthropic API · Agent Skills", "year": "2026" },
+    { "name": "Microsoft Certified: Azure Fundamentals", "year": "2023" },
+    { "name": "TOGAF Fundamentals I & II", "year": "2020" },
+    { "name": "OPC UA Technology · ICONICS Genesis64 + Hyper Historian", "year": "2017–2018" },
+    { "name": "Diplomado en Administración de Proyectos", "year": "2017" }
+  ],
+  "education": {
+    "degree": "Licenciatura en Ciencias de la Computación",
+    "school": "Universidad de Sonora",
+    "year": "2006",
+    "focus": "Especialización en IA, visión por computadora y algoritmos genéticos"
+  },
+  "resumePdf": {
+    "path": "/resume.pdf",
+    "pages": 1,
+    "updated": "dic 2026"
+  }
+}

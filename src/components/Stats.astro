@@ -1,8 +1,12 @@
 ---
-import { resume } from '../data/resume';
+import { getResume } from '../data/resume';
+import { getLang } from '../i18n';
+
+const lang = getLang(Astro);
+const resume = getResume(lang);
 ---
 
-<section class="band" aria-label="At a glance">
+<section class="band" aria-label={lang === 'es' ? 'De un vistazo' : 'At a glance'}>
   <dl class="container grid">
     {
       resume.stats.map((s) => (
@@ -17,8 +21,8 @@ import { resume } from '../data/resume';
 
 <style>
   .band {
-    border-block: 1px solid #16303a;
-    background: rgba(15, 30, 36, 0.6);
+    border-block: 1px solid var(--band-border);
+    background: var(--card-bg);
   }
   .grid {
     margin: 0 auto;

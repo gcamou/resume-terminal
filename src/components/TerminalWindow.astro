@@ -1,9 +1,27 @@
 ---
-import { resume } from '../data/resume';
+import { getResume } from '../data/resume';
 import { COMMANDS } from '../lib/terminal';
+import { getLang, pick } from '../i18n';
 
 // Server-rendered first frame works without JavaScript; the script below makes it interactive.
-const { person } = resume;
+const lang = getLang(Astro);
+const { person } = getResume(lang);
+const t = pick(lang, {
+  en: {
+    output: 'Terminal output',
+    banner: 'interactive resume',
+    tip: "Type 'help' or tap a command below.",
+    placeholder: 'type a command, e.g. help',
+    hint: 'Press Enter to run, Tab to complete, arrow up for history.',
+  },
+  es: {
+    output: 'Salida de la terminal',
+    banner: 'currículum interactivo',
+    tip: "Escribe 'help' o toca un comando abajo.",
+    placeholder: 'escribe un comando, p. ej. help',
+    hint: 'Presiona Enter para ejecutar, Tab para autocompletar y flecha arriba para el historial.',
+  },
+});
 ---
 
 <div class="terminal" data-terminal>
@@ -14,10 +32,10 @@ const { person } = resume;
     <span class="title mono">{person.handle} — zsh</span>
   </div>
 
-  <div class="body mono" role="log" aria-live="polite" aria-label="Terminal output" data-log>
+  <div class="body mono" role="log" aria-live="polite" aria-label={t.output} data-log>
     <div class="entry">
-      <p class="pink">gcamou.io v2.0 — interactive resume</p>
-      <p class="muted">Type 'help' or tap a command below.</p>
+      <p class="pink">gcamou.io v2.0 — {t.banner}</p>
+      <p class="muted">{t.tip}</p>
     </div>
     <div class="entry">
       <p class="cmd"><span class="pink">{person.handle}</span> <span class="muted">~</span> <span class="cyan">❯</span> whoami</p>
@@ -36,10 +54,10 @@ const { person } = resume;
       autocapitalize="off"
       spellcheck="false"
       enterkeyhint="go"
-      placeholder="type a command, e.g. help"
+      placeholder={t.placeholder}
       aria-describedby="term-hint"
     />
-    <span id="term-hint" class="visually-hidden">Press Enter to run, Tab to complete, arrow up for history.</span>
+    <span id="term-hint" class="visually-hidden">{t.hint}</span>
   </form>
 
   <div class="chips" data-chips hidden>
@@ -48,8 +66,12 @@ const { person } = resume;
 </div>
 
 <script>
-  import { resume } from '../data/resume';
+  import { getResume } from '../data/resume';
+  import { clientLang } from '../i18n';
   import { runCommand, complete, type Line } from '../lib/terminal';
+
+  const lang = clientLang();
+  const resume = getResume(lang);
 
   const root = document.querySelector<HTMLElement>('[data-terminal]');
   if (root) {
@@ -95,7 +117,7 @@ const { person } = resume;
       history.push(value);
       cursor = history.length;
 
-      const result = runCommand(value, resume);
+      const result = runCommand(value, resume, lang);
       if (result.clear) {
         log.replaceChildren();
         return;
@@ -150,8 +172,8 @@ const { person } = resume;
     border-radius: 14px;
     overflow: hidden;
     border: 1px solid var(--border-strong);
-    background: rgba(9, 30, 36, 0.92);
-    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(79, 214, 196, 0.06);
+    background: var(--panel);
+    box-shadow: 0 30px 80px var(--shadow), 0 0 0 1px color-mix(in srgb, var(--cyan) 6%, transparent);
   }
   .bar {
     height: 40px;
@@ -232,13 +254,13 @@ const { person } = resume;
     caret-color: var(--text);
   }
   .prompt input::placeholder {
-    color: #6f878e;
+    color: var(--placeholder);
   }
   .prompt input:focus {
     outline: none;
   }
   .prompt:focus-within {
-    background: rgba(79, 214, 196, 0.04);
+    background: color-mix(in srgb, var(--cyan) 4%, transparent);
   }
   .chips {
     display: flex;
@@ -250,15 +272,15 @@ const { person } = resume;
     min-height: 36px;
     padding: 0 12px;
     border-radius: 8px;
-    border: 1px solid #24434d;
-    background: #0e2027;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
     color: var(--muted);
     font-size: 13px;
     cursor: pointer;
     transition: background 0.15s, color 0.15s, border-color 0.15s;
   }
   .chip:hover {
-    background: #163038;
+    background: var(--pressed);
     border-color: var(--cyan);
     color: var(--text);
   }

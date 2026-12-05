@@ -1,0 +1,81 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getLang } from '../i18n';
+import Nav from './Nav.astro';
+import Hero from './Hero.astro';
+import Stats from './Stats.astro';
+import About from './About.astro';
+import Strengths from './Strengths.astro';
+import Platform from './Platform.astro';
+import Harness from './Harness.astro';
+import Ask from './Ask.astro';
+import FitCheck from './FitCheck.astro';
+import Experience from './Experience.astro';
+import Skills from './Skills.astro';
+import ResumeDownload from './ResumeDownload.astro';
+import Contact from './Contact.astro';
+import Footer from './Footer.astro';
+import SectionDock from './SectionDock.astro';
+// The whole home page; rendered at / (English) and /es (Spanish). Components read the language
+// from Astro's i18n routing, so the markup is shared.
+const lang = getLang(Astro);
+const meta = {
+  en: {
+    title: 'Gerardo Camou — Lead AI Architect',
+    description:
+      'Lead AI Architect designing agentic software-delivery platforms with human-in-the-loop governance. 20+ years of .NET, Azure and architecture.',
+  },
+  es: {
+    title: 'Gerardo Camou — Lead AI Architect',
+    description:
+      'Lead AI Architect: construyo plataformas de entrega de software con agentes de IA y supervisión humana. Más de 20 años en .NET, Azure y arquitectura.',
+  },
+}[lang];
+---
+
+<BaseLayout title={meta.title} description={meta.description}>
+  <div class="page">
+    <Nav />
+    <main>
+      <div class="fold">
+        <Hero />
+        <Stats />
+      </div>
+      <About />
+      <Strengths />
+      <Platform />
+      <Harness />
+      <Ask />
+      <Experience />
+      <Skills />
+      <ResumeDownload />
+      <FitCheck />
+      <Contact />
+    </main>
+    <Footer />
+  </div>
+  <SectionDock />
+</BaseLayout>
+
+<style>
+  .page {
+    min-height: 100svh;
+    background-color: var(--bg);
+    background-image: radial-gradient(color-mix(in srgb, var(--cyan) 9%, transparent) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+  /* On desktop the first screen (nav + hero + stats) fills the window exactly, so the next
+     section never peeks in half-cut. --zoom undoes the large-monitor page zoom on svh. */
+  @media (min-width: 1024px) and (min-height: 640px) {
+    .fold {
+      min-height: calc(100svh / var(--zoom, 1) - var(--nav-h));
+      display: flex;
+      flex-direction: column;
+    }
+    .fold > :global(.hero) {
+      flex: 1;
+      align-content: center;
+      padding-bottom: 24px;
+    }
+  }
+</style>

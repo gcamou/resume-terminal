@@ -2,12 +2,64 @@
 // "Ask me": the future RAG assistant, Gerardo's AI twin. Not live yet: the suggested questions show
 // sample answers built only from published content (with citations); a typed question gets an
 // "in progress" notice and the email fallback.
-import { resume } from '../data/resume';
-import { askRoles } from '../data/ask';
+import { getResume } from '../data/resume';
+import { getAskRoles } from '../data/ask';
 import SectionHeader from './SectionHeader.astro';
 import { sectionPrompts } from '../lib/terminal';
+import { getLang, pick } from '../i18n';
 
+const lang = getLang(Astro);
+const resume = getResume(lang);
+const askRoles = getAskRoles(lang);
 const { contact } = resume;
+const t = pick(lang, {
+  en: {
+    title: 'Ask me anything about my work.',
+    lead: "My AI twin answers from what's published on this site, in my voice, with a source for every claim. It won't guess, and it keeps clients confidential. For everything else, it hands you over to me.",
+    hint: 'try asking, as a…',
+    rolesLabel: 'Who is asking',
+    answersFrom: '✓ answers from',
+    answersFromList: 'About · What I bring · AI architecture · Scale your delivery · Experience · Skills · Resume',
+    wontAnswer: "✕ won't answer",
+    wontAnswerList: 'Client names · salary or rates · anything not on this site · questions about other people',
+    barTitle: 'gcamou ~ ask · AI twin',
+    badge: 'in progress · preview',
+    metaWho: 'Gerardo · AI twin',
+    source: 'source',
+    sources: 'sources',
+    guard: 'guardrail · client names stay private',
+    progressTag: '▲ in progress',
+    progressText: "I'm still building my AI twin, so it can't answer new questions yet.",
+    progressMuted: 'The examples on the left show how it will answer. Or write to me at',
+    inputLabel: 'Your question',
+    placeholder: 'Ask about projects, teams, stack, industries…',
+    submit: 'Ask',
+    foot: 'AI answers from gcamou.io only and can be incomplete. Verify anything important with me.',
+  },
+  es: {
+    title: 'Pregúntame lo que quieras sobre mi trabajo.',
+    lead: 'Mi gemelo de IA responde con lo que está publicado en este sitio, con mi voz y con una fuente para cada afirmación. No inventa, y mantiene confidenciales a los clientes. Para todo lo demás, te pone en contacto conmigo.',
+    hint: 'prueba a preguntar, como…',
+    rolesLabel: 'Quién pregunta',
+    answersFrom: '✓ responde con',
+    answersFromList: 'Sobre mí · Lo que aporto · Arquitectura de IA · Escala tu entrega · Experiencia · Habilidades · CV',
+    wontAnswer: '✕ no responde',
+    wontAnswerList: 'Nombres de clientes · salario o tarifas · nada que no esté en este sitio · preguntas sobre otras personas',
+    barTitle: 'gcamou ~ ask · gemelo de IA',
+    badge: 'en construcción · vista previa',
+    metaWho: 'Gerardo · gemelo de IA',
+    source: 'fuente',
+    sources: 'fuentes',
+    guard: 'guardrail · los nombres de clientes son privados',
+    progressTag: '▲ en construcción',
+    progressText: 'Todavía estoy construyendo mi gemelo de IA, así que aún no puede responder preguntas nuevas.',
+    progressMuted: 'Los ejemplos de la izquierda muestran cómo responderá. O escríbeme a',
+    inputLabel: 'Tu pregunta',
+    placeholder: 'Pregunta sobre proyectos, equipos, stack, industrias…',
+    submit: 'Preguntar',
+    foot: 'La IA responde solo con información de gcamou.io y puede estar incompleta. Confirma conmigo cualquier cosa importante.',
+  },
+});
 const first = askRoles[0];
 const prompts = sectionPrompts(resume);
 ---
@@ -16,14 +68,14 @@ const prompts = sectionPrompts(resume);
   <SectionHeader
     id="ask-title"
     prompt={prompts.ask}
-    title="Ask me anything about my work."
-    lead="My AI twin answers from what's published on this site, in my voice, with a source for every claim. It won't guess, and it keeps clients confidential. For everything else, it hands you over to me."
+    title={t.title}
+    lead={t.lead}
   />
 
   <div class="layout" data-ask>
     <aside class="side">
-      <p class="mono hint">try asking, as a…</p>
-      <div class="roles" role="group" aria-label="Who is asking">
+      <p class="mono hint">{t.hint}</p>
+      <div class="roles" role="group" aria-label={t.rolesLabel}>
         {
           askRoles.map((r) => (
             <button type="button" data-role={r.id} aria-pressed={r.id === first.id ? 'true' : 'false'}>
@@ -51,10 +103,10 @@ const prompts = sectionPrompts(resume);
         }
       </div>
       <div class="scope card">
-        <p class="mono ok">✓ answers from</p>
-        <p>About · What I bring · AI architecture · Scale your delivery · Experience · Skills · Resume</p>
-        <p class="mono no">✕ won't answer</p>
-        <p>Client names · salary or rates · anything not on this site · questions about other people</p>
+        <p class="mono ok">{t.answersFrom}</p>
+        <p>{t.answersFromList}</p>
+        <p class="mono no">{t.wontAnswer}</p>
+        <p>{t.wontAnswerList}</p>
       </div>
     </aside>
 
@@ -63,8 +115,8 @@ const prompts = sectionPrompts(resume);
         <span class="dot r" aria-hidden="true"></span>
         <span class="dot y" aria-hidden="true"></span>
         <span class="dot g" aria-hidden="true"></span>
-        <span class="mono title">gcamou ~ ask · AI twin</span>
-        <span class="mono badge">in progress · preview</span>
+        <span class="mono title">{t.barTitle}</span>
+        <span class="mono badge">{t.badge}</span>
       </div>
 
       <div class="log" aria-live="polite">
@@ -77,9 +129,9 @@ const prompts = sectionPrompts(resume);
                   <span class="avatar mono" aria-hidden="true">[g]</span>
                   <div class="body">
                     <p class="meta mono">
-                      Gerardo · AI twin · {a.sources.length} {a.sources.length === 1 ? 'source' : 'sources'}
+                      {t.metaWho} · {a.sources.length} {a.sources.length === 1 ? t.source : t.sources}
                     </p>
-                    {a.refusal && <p class="guard mono">guardrail · client names stay private</p>}
+                    {a.refusal && <p class="guard mono">{t.guard}</p>}
                     <p class="text">
                       {a.answer.map((p) => (typeof p === 'number' ? <sup class="cite mono">[{p}]</sup> : p))}
                     </p>
@@ -105,10 +157,10 @@ const prompts = sectionPrompts(resume);
         <div class="turn" data-pending hidden>
           <p class="you" data-pending-text></p>
           <div class="progress" role="status">
-            <p class="mono tag">▲ in progress</p>
-            <p>I'm still building my AI twin, so it can't answer new questions yet.</p>
+            <p class="mono tag">{t.progressTag}</p>
+            <p>{t.progressText}</p>
             <p class="muted">
-              The examples on the left show how it will answer. Or write to me at <a href={`mailto:${contact.email}`}
+              {t.progressMuted} <a href={`mailto:${contact.email}`}
                 >{contact.email}</a
               >.
             </p>
@@ -117,13 +169,13 @@ const prompts = sectionPrompts(resume);
       </div>
 
       <form class="ask-form" data-ask-form>
-        <label for="ask-input" class="visually-hidden">Your question</label>
+        <label for="ask-input" class="visually-hidden">{t.inputLabel}</label>
         <span class="mono caret" aria-hidden="true">❯</span>
-        <input id="ask-input" type="text" autocomplete="off" placeholder="Ask about projects, teams, stack, industries…" />
-        <button type="submit" class="btn btn-primary">Ask</button>
+        <input id="ask-input" type="text" autocomplete="off" placeholder={t.placeholder} />
+        <button type="submit" class="btn btn-primary">{t.submit}</button>
       </form>
       <p class="foot">
-        AI answers from gcamou.io only and can be incomplete. Verify anything important with me.
+        {t.foot}
       </p>
     </div>
   </div>
@@ -216,7 +268,7 @@ const prompts = sectionPrompts(resume);
     cursor: pointer;
   }
   .roles button[aria-pressed='true'] {
-    background: #163038;
+    background: var(--pressed);
     color: var(--text);
   }
   .questions {
@@ -246,7 +298,7 @@ const prompts = sectionPrompts(resume);
   }
   .q[aria-pressed='true'] {
     border-color: var(--cyan);
-    background: #11262c;
+    background: var(--surface-2);
     color: var(--text);
   }
   .roles button:focus-visible,
@@ -280,7 +332,7 @@ const prompts = sectionPrompts(resume);
     min-width: 0;
     border: 1px solid var(--border-strong);
     border-radius: 16px;
-    background: rgba(9, 30, 36, 0.94);
+    background: var(--panel);
     overflow: hidden;
     display: flex;
     flex-direction: column;
@@ -290,8 +342,8 @@ const prompts = sectionPrompts(resume);
     align-items: center;
     gap: 8px;
     padding: 12px 16px;
-    background: #0f2228;
-    border-bottom: 1px solid #16303a;
+    background: var(--surface);
+    border-bottom: 1px solid var(--band-border);
   }
   .dot {
     width: 11px;
@@ -316,7 +368,7 @@ const prompts = sectionPrompts(resume);
     margin-left: auto;
     font-size: 11px;
     color: var(--amber);
-    border: 1px solid rgba(245, 184, 90, 0.45);
+    border: 1px solid color-mix(in srgb, var(--amber) 45%, transparent);
     border-radius: 999px;
     padding: 2px 10px;
     white-space: nowrap;
@@ -342,7 +394,7 @@ const prompts = sectionPrompts(resume);
     margin: 0;
     padding: 10px 16px;
     border-radius: 14px 14px 4px 14px;
-    background: #163038;
+    background: var(--pressed);
     font-size: 15px;
   }
   .reply {
@@ -356,7 +408,7 @@ const prompts = sectionPrompts(resume);
     height: 34px;
     border-radius: 10px;
     background: var(--bg);
-    border: 1px solid #2a4650;
+    border: 1px solid var(--field-border);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -381,7 +433,7 @@ const prompts = sectionPrompts(resume);
     margin: 0;
     font-size: 12px;
     color: var(--pink);
-    border: 1px solid rgba(242, 122, 184, 0.5);
+    border: 1px solid color-mix(in srgb, var(--pink) 50%, transparent);
     border-radius: 999px;
     padding: 2px 10px;
   }
@@ -424,8 +476,8 @@ const prompts = sectionPrompts(resume);
   .progress {
     padding: 16px 18px;
     border-radius: 12px;
-    border: 1px dashed rgba(245, 184, 90, 0.6);
-    background: rgba(245, 184, 90, 0.06);
+    border: 1px dashed color-mix(in srgb, var(--amber) 60%, transparent);
+    background: color-mix(in srgb, var(--amber) 6%, transparent);
     display: flex;
     flex-direction: column;
     gap: 6px;
@@ -446,7 +498,7 @@ const prompts = sectionPrompts(resume);
     align-items: center;
     gap: 10px;
     padding: 14px 16px;
-    border-top: 1px solid #16303a;
+    border-top: 1px solid var(--band-border);
     background: var(--bg);
   }
   .caret {
@@ -458,14 +510,14 @@ const prompts = sectionPrompts(resume);
     min-height: 44px;
     padding: 0 12px;
     border-radius: 10px;
-    border: 1px solid #2a4650;
-    background: #0a1418;
+    border: 1px solid var(--field-border);
+    background: var(--bg);
     color: var(--text);
     font: inherit;
     font-size: 15px;
   }
   .ask-form input::placeholder {
-    color: #6f878e;
+    color: var(--placeholder);
   }
   .ask-form input:focus-visible {
     outline: 2px solid var(--cyan);

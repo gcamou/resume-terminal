@@ -5,6 +5,7 @@
 // Generic by design: no client, project or tool names.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import type { Lang } from '../i18n';
 
 export type Mode = 'before' | 'after';
 export interface DeliveryApi {
@@ -14,29 +15,175 @@ export interface DeliveryApi {
 }
 
 type V3 = THREE.Vector3;
-type Stage = { k: string; name: string; c: number; gate?: boolean };
+type Stage = { k: string; c: number; gate?: boolean };
 
 const STAGES: Stage[] = [
-  { k: 'board', name: 'board', c: 0x9ab0b6 },
-  { k: 'plan', name: 'plan', c: 0x4fd6c4 },
-  { k: 'pa', name: 'plan ●', c: 0xf27ab8, gate: true },
-  { k: 'code', name: 'code', c: 0x6ea8ff },
-  { k: 'tests', name: 'tests', c: 0xb5cc5e },
-  { k: 'review', name: 'AI review', c: 0xf5b85a },
-  { k: 'ci', name: 'CI/CD', c: 0xa78bfa },
-  { k: 'merge', name: 'merge ●', c: 0xf27ab8, gate: true },
-  { k: 'deploy', name: 'deploy', c: 0x4fd6c4 },
+  { k: 'board', c: 0x9ab0b6 },
+  { k: 'plan', c: 0x4fd6c4 },
+  { k: 'pa', c: 0xf27ab8, gate: true },
+  { k: 'code', c: 0x6ea8ff },
+  { k: 'tests', c: 0xb5cc5e },
+  { k: 'review', c: 0xf5b85a },
+  { k: 'ci', c: 0xa78bfa },
+  { k: 'merge', c: 0xf27ab8, gate: true },
+  { k: 'deploy', c: 0x4fd6c4 },
 ];
 const SI: Record<string, number> = Object.fromEntries(STAGES.map((s, i) => [s.k, i]));
 const MONO = "'JetBrains Mono', ui-monospace, monospace";
-const TITLES = [
-  'Password reset flow', 'Export invoices to CSV', 'Timezone bug in reports', 'Audit log for admins',
-  'Accessibility pass on forms', 'Rate-limit the login API', 'Upgrade payment SDK', 'Dark mode for dashboard',
-  'Retry failed webhooks', 'Search filters for orders', 'Paginate the users table', 'Email receipts after checkout',
-  'Session timeout warning', 'Bulk import contacts', 'Cache product catalog', 'Two-factor enrollment',
-  'Archive old projects', 'Health check endpoint', 'Feature flag for beta', 'Localize date formats',
-  'Fix flaky upload test', 'Download statements as PDF', 'Webhook signature check', 'Slow query on reports',
-];
+
+// Everything in the scene that reaches the screen: 3D labels, screen textures and the activity log.
+// `before` is the one-developer, no-AI scenario.
+const STRINGS = {
+  en: {
+    stages: { board: 'board', plan: 'plan', pa: 'plan ●', code: 'code', tests: 'tests', review: 'AI review', ci: 'CI/CD', merge: 'merge ●', deploy: 'deploy' } as Record<string, string>,
+    titles: [
+      'Password reset flow', 'Export invoices to CSV', 'Timezone bug in reports', 'Audit log for admins',
+      'Accessibility pass on forms', 'Rate-limit the login API', 'Upgrade payment SDK', 'Dark mode for dashboard',
+      'Retry failed webhooks', 'Search filters for orders', 'Paginate the users table', 'Email receipts after checkout',
+      'Session timeout warning', 'Bulk import contacts', 'Cache product catalog', 'Two-factor enrollment',
+      'Archive old projects', 'Health check endpoint', 'Feature flag for beta', 'Localize date formats',
+      'Fix flaky upload test', 'Download statements as PDF', 'Webhook signature check', 'Slow query on reports',
+    ],
+    // 3D labels
+    board: 'Sprint board',
+    toDo: (n: number) => `${n} to do`,
+    orch: 'Orchestrator',
+    orchSub: 'hands out cards',
+    session: (n: number) => `Session ${n}`,
+    developer: 'Developer',
+    you: 'You · approvals',
+    peer: 'Peer reviewer · approvals',
+    waiting: (n: number) => `${n} waiting`,
+    inbox: 'approval inbox',
+    ciSub: 'build · tests · scan',
+    prod: 'Production',
+    shipped: (n: number) => `${n} shipped`,
+    idle: 'idle',
+    done: 'done',
+    waitReview: 'waiting on review',
+    waitYou: 'waiting on you',
+    // Activity log: names
+    agent: 'Agent',
+    sprint: 'Sprint',
+    aiReviewer: 'AI reviewer',
+    reviewer: 'Reviewer',
+    youName: 'You',
+    // Activity log: lines (the name in bold comes first)
+    live: (id: number, title: string) => `#${id} "${title}" is live.`,
+    sprintSolo: 'A new sprint starts: one developer, no AI.',
+    sprintAgents: (n: number) => `A new sprint starts with ${n} agent session${n > 1 ? 's' : ''}.`,
+    picked: (id: number, title: string) => `picked #${id} "${title}" from the board.`,
+    handed: (id: number, title: string, s: number) => `handed #${id} "${title}" to session ${s}.`,
+    planned: (id: number, before: boolean) => `wrote a plan for #${id} and is waiting for ${before ? 'a reviewer' : 'you'}.`,
+    tested: (id: number) => `wrote and ran the tests for #${id}: all green.`,
+    reviewed: (id: number) => `checked #${id} for quality, security and accessibility.`,
+    built: (id: number, before: boolean) => `built and verified #${id}; the merge waits for ${before ? 'a reviewer' : 'you'}.`,
+    approved: (kind: string, id: number, left: number, _before: boolean) => `approved the ${kind} for #${id}${left ? ` · ${left} still waiting` : ''}.`,
+    setTeam: (n: number) => `set the team to ${n} agent session${n > 1 ? 's' : ''}${n > 5 ? ' (past the healthy range)' : ''}.`,
+    // Agent screens
+    scrDev: 'developer',
+    scrAgent: (n: number) => `agent ${n}`,
+    scrNoCard: '· waiting for a card',
+    scrIdle: '$ idle',
+    scrPick: '$ pick next card',
+    scrFromBoard: '… from the board',
+    scrFromOrch: '… from orchestrator',
+    scrReadAc: '· read acceptance criteria',
+    scrMapFiles: '· map files to change',
+    scrPlanReady: '$ plan ready',
+    scrWaitReviewer: 'waiting for a reviewer',
+    scrWaitApproval: 'waiting for your approval',
+    scrCode: (id: number) => `$ code  src/ · branch ${id}`,
+    scrRunTests: '$ run tests',
+    scrTests: ['unit 42/42', 'regression 18/18', 'integration 7/7'],
+    scrSelfReview: '$ self review',
+    scrAiReview: '$ ai review',
+    scrChecks: ['security', 'privacy', 'a11y'],
+    // Your screens
+    scrQueue: 'approval queue',
+    scrMore: (n: number) => `+${n} more`,
+    scrReview: 'review',
+    scrPr: 'pull request',
+    scrApprovePlan: 'approve plan',
+    scrApproveMerge: 'approve merge',
+    scrNext: 'next item…',
+    scrNothing: 'nothing to review',
+  },
+  es: {
+    stages: { board: 'board', plan: 'plan', pa: 'plan ●', code: 'código', tests: 'tests', review: 'revisión IA', ci: 'CI/CD', merge: 'merge ●', deploy: 'deploy' } as Record<string, string>,
+    titles: [
+      'Restablecer contraseña', 'Exportar facturas a CSV', 'Bug de zona horaria en reportes', 'Bitácora de auditoría',
+      'Accesibilidad en formularios', 'Rate limit en la API de login', 'Actualizar SDK de pagos', 'Modo oscuro en el dashboard',
+      'Reintentar webhooks fallidos', 'Filtros de búsqueda en pedidos', 'Paginar la tabla de usuarios', 'Recibo por correo al comprar',
+      'Aviso de sesión por expirar', 'Importar contactos en lote', 'Cachear el catálogo', 'Activar doble factor',
+      'Archivar proyectos viejos', 'Endpoint de health check', 'Feature flag para la beta', 'Fechas en formato local',
+      'Corregir test inestable', 'Estados de cuenta en PDF', 'Validar firma de webhooks', 'Query lenta en reportes',
+    ],
+    board: 'Board del sprint',
+    toDo: (n: number) => `${n} por hacer`,
+    orch: 'Orquestador',
+    orchSub: 'reparte tarjetas',
+    session: (n: number) => `Sesión ${n}`,
+    developer: 'Desarrollador',
+    you: 'Tú · aprobaciones',
+    peer: 'Revisor · aprobaciones',
+    waiting: (n: number) => `${n} en espera`,
+    inbox: 'bandeja de aprobación',
+    ciSub: 'build · tests · escaneo',
+    prod: 'Producción',
+    shipped: (n: number) => `${n} en prod`,
+    idle: 'libre',
+    done: 'sin pendientes',
+    waitReview: 'espera revisión',
+    waitYou: 'te espera',
+    agent: 'Agente',
+    sprint: 'Sprint',
+    aiReviewer: 'Revisor IA',
+    reviewer: 'Revisor',
+    youName: 'Tú',
+    live: (id: number, title: string) => `#${id} "${title}" ya está en producción.`,
+    sprintSolo: 'Arranca un nuevo sprint: un desarrollador, sin IA.',
+    sprintAgents: (n: number) => `Arranca un nuevo sprint con ${n} ${n > 1 ? 'sesiones de agentes' : 'sesión de agente'}.`,
+    picked: (id: number, title: string) => `tomó #${id} "${title}" del board.`,
+    handed: (id: number, title: string, s: number) => `le pasó #${id} "${title}" a la sesión ${s}.`,
+    planned: (id: number, before: boolean) => `escribió el plan de #${id} y ${before ? 'espera a un revisor' : 'te está esperando'}.`,
+    tested: (id: number) => `escribió y corrió los tests de #${id}: todo en verde.`,
+    reviewed: (id: number) => `revisó calidad, seguridad y accesibilidad de #${id}.`,
+    built: (id: number, before: boolean) => `compiló y verificó #${id}; el merge ${before ? 'espera a un revisor' : 'te espera'}.`,
+    approved: (kind: string, id: number, left: number, before: boolean) =>
+      `${before ? 'aprobó' : 'aprobaste'} el ${kind} de #${id}${left ? ` · ${left} más en espera` : ''}.`,
+    setTeam: (n: number) =>
+      `ajustaste el equipo a ${n} ${n > 1 ? 'sesiones de agentes' : 'sesión de agente'}${n > 5 ? ' (fuera del rango sano)' : ''}.`,
+    // "dev" keeps the screen header as short as the English one.
+    scrDev: 'dev',
+    scrAgent: (n: number) => `agente ${n}`,
+    scrNoCard: '· esperando tarjeta',
+    scrIdle: '$ en espera',
+    scrPick: '$ tomar la siguiente',
+    scrFromBoard: '… del board',
+    scrFromOrch: '… del orquestador',
+    scrReadAc: '· leer criterios de aceptación',
+    scrMapFiles: '· ubicar archivos a cambiar',
+    scrPlanReady: '$ plan listo',
+    scrWaitReviewer: 'esperando a un revisor',
+    scrWaitApproval: 'esperando tu aprobación',
+    scrCode: (id: number) => `$ code  src/ · rama ${id}`,
+    scrRunTests: '$ correr tests',
+    scrTests: ['unitarios 42/42', 'regresión 18/18', 'integración 7/7'],
+    scrSelfReview: '$ autorrevisión',
+    scrAiReview: '$ revisión IA',
+    scrChecks: ['seguridad', 'privacidad', 'a11y'],
+    scrQueue: 'cola de aprobación',
+    scrMore: (n: number) => `+${n} más`,
+    scrReview: 'revisión',
+    scrPr: 'pull request',
+    scrApprovePlan: 'aprobar plan',
+    scrApproveMerge: 'aprobar merge',
+    scrNext: 'siguiente…',
+    scrNothing: 'nada que revisar',
+  },
+};
+export type DeliveryStrings = (typeof STRINGS)['en'];
 // Seconds per step. One person reviews each plan and each merge (T.human), so past ~5 sessions the queue grows.
 const T = { fetch1: 0.8, hold: 0.35, fetch2: 0.85, plan: 2.2, code: 3.2, tests: 2.0, review: 2.0, toQ: 1.0, back: 0.8, toCI: 1.0, ci: 1.8, human: 1.3, deploy: 1.5 } as const;
 const VIEWS: Record<string, { p: [number, number, number]; t: [number, number, number] }> = {
@@ -62,7 +209,8 @@ interface Station {
 interface Screen { c: HTMLCanvasElement; x: CanvasRenderingContext2D; tex: THREE.CanvasTexture; m: THREE.Mesh }
 interface Label { pos: V3; el: HTMLElement; w: number; h: number; on: boolean }
 
-export function mountDelivery(root: HTMLElement, maxSessions = 7): DeliveryApi | null {
+export function mountDelivery(root: HTMLElement, maxSessions = 7, lang: Lang = 'en'): DeliveryApi | null {
+  const S: DeliveryStrings = STRINGS[lang];
   const canvas = root.querySelector<HTMLCanvasElement>('canvas')!;
   const labelsEl = root.querySelector<HTMLElement>('[data-labels]')!;
   const warnEl = root.querySelector<HTMLElement>('[data-d3-warn]');
@@ -218,7 +366,7 @@ export function mountDelivery(root: HTMLElement, maxSessions = 7): DeliveryApi |
     m.visible = false;
     return m;
   });
-  const lblBoard = addLabel(new THREE.Vector3(BOARD.x, 4.0, BOARD.z), 'Sprint board<small>0 to do</small>');
+  const lblBoard = addLabel(new THREE.Vector3(BOARD.x, 4.0, BOARD.z), `${S.board}<small>${S.toDo(0)}</small>`);
   pickables.push({ obj: boardG, view: 'board' });
 
   // ---------- orchestrator ----------
@@ -235,7 +383,7 @@ export function mountDelivery(root: HTMLElement, maxSessions = 7): DeliveryApi |
   orchG.add(halo);
   const orchGlow = glow(0x4fd6c4, 2.2, orchG);
   orchGlow.position.set(ORCH.x, 1.6, ORCH.z);
-  const lblOrch = addLabel(new THREE.Vector3(ORCH.x, 3.0, ORCH.z), 'Orchestrator<small>hands out cards</small>');
+  const lblOrch = addLabel(new THREE.Vector3(ORCH.x, 3.0, ORCH.z), `${S.orch}<small>${S.orchSub}</small>`);
   pickables.push({ obj: orch.g, view: 'agents' });
   const HAND = new THREE.Vector3(ORCH.x + 0.55, 1.75, ORCH.z + 0.2);
 
@@ -265,7 +413,7 @@ export function mountDelivery(root: HTMLElement, maxSessions = 7): DeliveryApi |
     ag.g.position.set(-1.55, 0.14, 0.35);
     ag.g.rotation.y = 0.9;
     g.add(ag.g);
-    const lbl = addLabel(new THREE.Vector3(x, 3.25, z), `Session ${s + 1}<small>idle</small>`, 'sm');
+    const lbl = addLabel(new THREE.Vector3(x, 3.25, z), `${S.session(s + 1)}<small>${S.idle}</small>`, 'sm');
     g.scale.setScalar(0.001);
     g.visible = false;
     stations.push({ i: s, g, ring, scr, agMat: ag.mat, ag: ag.g, desk: new THREE.Vector3(0.55, 1.08, 0.1), lbl, on: false, retiring: false, scale: 0, state: 'off', card: null, t: 0, dur: 1, stage: 'board', dirty: true });
@@ -310,12 +458,12 @@ export function mountDelivery(root: HTMLElement, maxSessions = 7): DeliveryApi |
   const youGlow = glow(0xf27ab8, 3.2, youG);
   youGlow.position.set(0, 2.2, -0.4);
   const INSPECT = youG.localToWorld(new THREE.Vector3(-0.55, 1.12, 0.15));
-  const lblYou = addLabel(new THREE.Vector3(YOU.x, 4.35, YOU.z - 0.6), 'You · approvals<small>0 waiting</small>', 'you');
+  const lblYou = addLabel(new THREE.Vector3(YOU.x, 4.35, YOU.z - 0.6), `${S.you}<small>${S.waiting(0)}</small>`, 'you');
   pickables.push({ obj: youG, view: 'you' });
   const QBASE = new THREE.Vector3(5.55, 0, 4.15);
   edges(box(2.9, 0.12, 2.2, std(0x1a1016, { roughness: 0.6 }), QBASE.x + 1.1, 0.75, QBASE.z + 0.75), 0xf27ab8, 0.45);
   [[-1.35, -1], [1.35, -1], [-1.35, 1], [1.35, 1]].forEach(([dx, dz]) => box(0.07, 0.72, 0.07, std(0x22343a), QBASE.x + 1.1 + dx, 0.36, QBASE.z + 0.75 + dz));
-  addLabel(new THREE.Vector3(QBASE.x + 1.1, 1.25, QBASE.z + 2.0), 'approval inbox', 'sm');
+  addLabel(new THREE.Vector3(QBASE.x + 1.1, 1.25, QBASE.z + 2.0), S.inbox, 'sm');
   const qSlot = (i: number, out: V3) => out.set(QBASE.x + (i % 5) * 0.55, 0.9 + Math.floor(i / 20) * 0.13, QBASE.z + (Math.floor(i / 5) % 4) * 0.5);
   const beam = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.5, 0.9), new THREE.MeshBasicMaterial({ color: 0xf27ab8, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false }));
   beam.visible = false;
@@ -344,7 +492,7 @@ export function mountDelivery(root: HTMLElement, maxSessions = 7): DeliveryApi |
   ciFloor.rotation.x = -Math.PI / 2;
   ciFloor.position.set(0, 0.16, 0);
   ciG.add(ciFloor);
-  addLabel(new THREE.Vector3(CI.x, 3.9, CI.z), 'CI/CD<small>build · tests · scan</small>');
+  addLabel(new THREE.Vector3(CI.x, 3.9, CI.z), `CI/CD<small>${S.ciSub}</small>`);
   pickables.push({ obj: ciG, view: 'ship' });
   const ciSlot = (i: number, out: V3) => ciG.localToWorld(out.set(-0.8 + (i % 4) * 0.55, 0.55 + Math.floor(i / 4) * 0.2, 0));
 
@@ -373,7 +521,7 @@ export function mountDelivery(root: HTMLElement, maxSessions = 7): DeliveryApi |
   const prodGlow = glow(0xb5cc5e, 5, prodG);
   prodGlow.position.set(0, 1.5, 0.6);
   prodGlow.material.opacity = 0;
-  const lblProd = addLabel(new THREE.Vector3(PROD.x, 5.6, PROD.z), 'Production<small>0 shipped</small>');
+  const lblProd = addLabel(new THREE.Vector3(PROD.x, 5.6, PROD.z), `${S.prod}<small>${S.shipped(0)}</small>`);
   pickables.push({ obj: prodG, view: 'ship' });
   const PROD_IN = new THREE.Vector3(PROD.x, 1.6, PROD.z + 0.9);
 
@@ -415,7 +563,7 @@ export function mountDelivery(root: HTMLElement, maxSessions = 7): DeliveryApi |
   const tmp = new THREE.Vector3();
 
   // Activity log: what is happening, in plain words (newest first, last 40 lines).
-  const who = (s: Station | null) => (mode === 'before' ? 'Developer' : s ? `Session ${s.i + 1}` : 'Agent');
+  const who = (s: Station | null) => (mode === 'before' ? S.developer : s ? S.session(s.i + 1) : S.agent);
   const log = (name: string, cls: 'ag' | 'hu' | 'pr' | 'or', text: string) => {
     if (!logEl) return;
     const li = document.createElement('li');
@@ -487,7 +635,7 @@ export function mountDelivery(root: HTMLElement, maxSessions = 7): DeliveryApi |
     if (shipped < doneCards.length) doneCards[shipped].visible = true;
     shipped += 1;
     flash = 1;
-    log('Production', 'pr', `#${c.id} "${c.title}" is live.`);
+    log(S.prod, 'pr', S.live(c.id, c.title));
     removeCard(c);
   };
 
@@ -503,11 +651,11 @@ export function mountDelivery(root: HTMLElement, maxSessions = 7): DeliveryApi |
     });
     orchG.visible = mode === 'after';
     lblOrch.on = mode === 'after';
-    lblYou.el.firstChild!.textContent = mode === 'before' ? 'Peer reviewer · approvals' : 'You · approvals';
+    lblYou.el.firstChild!.textContent = mode === 'before' ? S.peer : S.you;
   };
   const reset = () => {
     [...cards].forEach(removeCard);
-    backlog = TITLES.map((t, i) => ({ id: 101 + i, title: t }));
+    backlog = S.titles.map((t, i) => ({ id: 101 + i, title: t }));
     queue = [];
     current = null;
     shipped = 0;
@@ -525,7 +673,7 @@ export function mountDelivery(root: HTMLElement, maxSessions = 7): DeliveryApi |
     doneCards.forEach((d) => (d.visible = false));
     applyN();
     if (logEl) logEl.textContent = '';
-    log('Sprint', 'pr', mode === 'before' ? 'A new sprint starts: one developer, no AI.' : `A new sprint starts with ${N} agent session${N > 1 ? 's' : ''}.`);
+    log(S.sprint, 'pr', mode === 'before' ? S.sprintSolo : S.sprintAgents(N));
   };
 
   const step = (dt: number) => {
@@ -547,8 +695,8 @@ export function mountDelivery(root: HTMLElement, maxSessions = 7): DeliveryApi |
         s.state = 'fetch';
         s.stage = 'board';
         s.dirty = true;
-        if (mode === 'before') log('Developer', 'ag', `picked #${b.id} "${b.title}" from the board.`);
-        else log('Orchestrator', 'or', `handed #${b.id} "${b.title}" to session ${s.i + 1}.`);
+        if (mode === 'before') log(S.developer, 'ag', S.picked(b.id, b.title));
+        else log(S.orch, 'or', S.handed(b.id, b.title, s.i + 1));
         const toDesk = () =>
           fly(card, stationWorld(s, tmp), T.fetch2, 1.6, () => {
             card.target.copy(stationWorld(s, tmp));
@@ -569,17 +717,17 @@ export function mountDelivery(root: HTMLElement, maxSessions = 7): DeliveryApi |
         if (s.t >= s.dur) {
           const k = s.stage;
           if (k === 'plan') {
-            log(who(s), 'ag', `wrote a plan for #${s.card.id} and is waiting for ${mode === 'before' ? 'a reviewer' : 'you'}.`);
+            log(who(s), 'ag', S.planned(s.card.id, mode === 'before'));
             toQueue(s.card, 'plan');
             s.state = 'wait';
             s.stage = 'pa';
           } else if (k === 'code') work(s, 'tests');
           else if (k === 'tests') {
-            log(who(s), 'ag', `wrote and ran the tests for #${s.card.id}: all green.`);
+            log(who(s), 'ag', S.tested(s.card.id));
             work(s, 'review');
           } else if (k === 'review') {
             const card = s.card;
-            log(mode === 'before' ? 'Developer' : 'AI reviewer', 'ag', `checked #${card.id} for quality, security and accessibility.`);
+            log(mode === 'before' ? S.developer : S.aiReviewer, 'ag', S.reviewed(card.id));
             s.card = null;
             card.station = null;
             s.state = 'idle';
@@ -600,7 +748,7 @@ export function mountDelivery(root: HTMLElement, maxSessions = 7): DeliveryApi |
       if (c.ciT >= T.ci) {
         c.inCI = false;
         ciBusy.splice(ciBusy.indexOf(c), 1);
-        log('CI/CD', 'pr', `built and verified #${c.id}; the merge waits for ${mode === 'before' ? 'a reviewer' : 'you'}.`);
+        log('CI/CD', 'pr', S.built(c.id, mode === 'before'));
         toQueue(c, 'merge');
       }
     }
@@ -625,7 +773,7 @@ export function mountDelivery(root: HTMLElement, maxSessions = 7): DeliveryApi |
         if (c.hT >= T.human) {
           current = null;
           c.reviewing = false;
-          log(mode === 'before' ? 'Reviewer' : 'You', 'hu', `approved the ${c.kind} for #${c.id}${queue.length ? ` · ${queue.length} still waiting` : ''}.`);
+          log(mode === 'before' ? S.reviewer : S.youName, 'hu', S.approved(c.kind!, c.id, queue.length, mode === 'before'));
           if (c.kind === 'plan' && c.station) {
             const s = c.station;
             setStage(c, 'code');
@@ -670,11 +818,11 @@ export function mountDelivery(root: HTMLElement, maxSessions = 7): DeliveryApi |
     });
     x.font = `700 20px ${MONO}`;
     x.fillStyle = '#4fd6c4';
-    x.fillText(mode === 'before' ? 'developer' : `agent ${s.i + 1}`, 58, 29);
+    x.fillText(mode === 'before' ? S.scrDev : S.scrAgent(s.i + 1), 58, 29);
     const card = s.card;
     x.font = `400 17px ${MONO}`;
     x.fillStyle = '#9ab0b6';
-    x.fillText((card ? `· #${card.id} ${card.title}` : '· waiting for a card').slice(0, 30), mode === 'before' ? 190 : 168, 29);
+    x.fillText((card ? `· #${card.id} ${card.title}` : S.scrNoCard).slice(0, 30), mode === 'before' ? 190 : 168, 29);
     const k = s.stage, si = SI[k];
     x.font = `500 21px ${MONO}`;
     const L = (t: string, col: string, y: number) => {
@@ -682,39 +830,39 @@ export function mountDelivery(root: HTMLElement, maxSessions = 7): DeliveryApi |
       x.fillText(t, 22, y);
     };
     const p = s.t / s.dur;
-    if (!card) L('$ idle', '#7f979e', 92);
+    if (!card) L(S.scrIdle, '#7f979e', 92);
     else if (k === 'board') {
-      L('$ pick next card', '#c9d6d9', 92);
-      L(mode === 'before' ? '… from the board' : '… from orchestrator', '#7f979e', 126);
+      L(S.scrPick, '#c9d6d9', 92);
+      L(mode === 'before' ? S.scrFromBoard : S.scrFromOrch, '#7f979e', 126);
     } else if (k === 'plan') {
       L('$ plan --from-spec', '#c9d6d9', 92);
-      L('· read acceptance criteria', '#9ab0b6', 126);
-      L('· map files to change', '#9ab0b6', 158);
+      L(S.scrReadAc, '#9ab0b6', 126);
+      L(S.scrMapFiles, '#9ab0b6', 158);
     } else if (k === 'pa') {
-      L('$ plan ready', '#c9d6d9', 92);
+      L(S.scrPlanReady, '#c9d6d9', 92);
       x.strokeStyle = '#f27ab8';
       x.lineWidth = 3;
       x.strokeRect(22, 116, W - 44, 68);
       x.fillStyle = '#f27ab8';
       x.font = `700 20px ${MONO}`;
-      x.fillText(mode === 'before' ? 'waiting for a reviewer' : 'waiting for your approval', 40, 157);
+      x.fillText(mode === 'before' ? S.scrWaitReviewer : S.scrWaitApproval, 40, 157);
     } else if (k === 'code') {
-      L(`$ code  src/ · branch ${card.id}`, '#c9d6d9', 92);
+      L(S.scrCode(card.id), '#c9d6d9', 92);
       ([[0.7, '#2b5a50', 0], [0.55, '#1b3640', 30], [0.6, '#1b3640', 30], [0.45, '#5a3046', 60], [0.35, '#2b5a50', 60]] as [number, string, number][]).forEach(([w, col, ind], i) => {
         x.fillStyle = col;
         x.fillRect(22 + ind, 112 + i * 22, (W - 80) * w * Math.min(1, p * 1.6 + 0.2), 11);
       });
     } else if (k === 'tests') {
-      L('$ run tests', '#c9d6d9', 92);
-      ([['unit 42/42', 0.2], ['regression 18/18', 0.5], ['integration 7/7', 0.8]] as [string, number][]).forEach(([t, at], i) => {
+      L(S.scrRunTests, '#c9d6d9', 92);
+      (S.scrTests.map((t, i) => [t, [0.2, 0.5, 0.8][i]]) as [string, number][]).forEach(([t, at], i) => {
         if (p >= at) {
           x.fillStyle = '#b5cc5e';
           x.fillText(`✓ ${t}`, 22, 128 + i * 30);
         }
       });
     } else if (k === 'review') {
-      L(mode === 'before' ? '$ self review' : '$ ai review', '#c9d6d9', 92);
-      ['security', 'privacy', 'a11y'].forEach((t, i) => {
+      L(mode === 'before' ? S.scrSelfReview : S.scrAiReview, '#c9d6d9', 92);
+      S.scrChecks.forEach((t, i) => {
         const ok = p > 0.25 + i * 0.25;
         x.fillStyle = ok ? '#b5cc5e' : '#7f979e';
         x.fillText(`${ok ? '✓' : '…'} ${t}`, 22 + i * 160, 132);
@@ -722,7 +870,7 @@ export function mountDelivery(root: HTMLElement, maxSessions = 7): DeliveryApi |
     }
     x.font = `400 15px ${MONO}`;
     x.fillStyle = '#7f979e';
-    const label = `${Math.max(1, si + 1)}/${STAGES.length} · ${STAGES[si].name}`;
+    const label = `${Math.max(1, si + 1)}/${STAGES.length} · ${S.stages[STAGES[si].k]}`;
     x.fillText(label, W - 22 - x.measureText(label).width, H - 36);
     const bw = (W - 44 - 7 * 6) / 8;
     for (let i = 0; i < 8; i++) {
@@ -745,10 +893,10 @@ export function mountDelivery(root: HTMLElement, maxSessions = 7): DeliveryApi |
       x.fillRect(0, 0, W, 46);
       x.font = `700 22px ${MONO}`;
       x.fillStyle = '#f27ab8';
-      x.fillText('approval queue', 22, 31);
+      x.fillText(S.scrQueue, 22, 31);
       x.font = `400 18px ${MONO}`;
       x.fillStyle = '#9ab0b6';
-      x.fillText(`${queue.length} waiting`, W - 150, 31);
+      x.fillText(S.waiting(queue.length), W - 150, 31);
       queue.slice(0, 6).forEach((q, i) => {
         x.fillStyle = q.kind === 'plan' ? '#4fd6c4' : '#a78bfa';
         x.fillRect(22, 66 + i * 36, 8, 22);
@@ -757,7 +905,7 @@ export function mountDelivery(root: HTMLElement, maxSessions = 7): DeliveryApi |
       });
       if (queue.length > 6) {
         x.fillStyle = '#ff8a80';
-        x.fillText(`+${queue.length - 6} more`, 42, 84 + 6 * 36);
+        x.fillText(S.scrMore(queue.length - 6), 42, 84 + 6 * 36);
       }
       tex.needsUpdate = true;
     }
@@ -770,11 +918,11 @@ export function mountDelivery(root: HTMLElement, maxSessions = 7): DeliveryApi |
       x.fillRect(0, 0, W, 46);
       x.font = `700 22px ${MONO}`;
       x.fillStyle = '#e7eef0';
-      x.fillText('review', 22, 31);
+      x.fillText(S.scrReview, 22, 31);
       x.font = `400 19px ${MONO}`;
       if (current) {
         x.fillStyle = '#9ab0b6';
-        x.fillText(`${current.kind === 'plan' ? 'plan' : 'pull request'} #${current.id}`, 22, 86);
+        x.fillText(`${current.kind === 'plan' ? 'plan' : S.scrPr} #${current.id}`, 22, 86);
         x.fillStyle = '#e7eef0';
         x.fillText(current.title.slice(0, 34), 22, 116);
         ([[0.62, 'rgba(255,138,128,.35)'], [0.8, 'rgba(181,204,94,.4)'], [0.5, 'rgba(181,204,94,.4)'], [0.7, '#173039']] as [number, string][]).forEach(([w, col], i) => {
@@ -789,10 +937,10 @@ export function mountDelivery(root: HTMLElement, maxSessions = 7): DeliveryApi |
         x.fillRect(24, H - 72, (W - 48) * p, 44);
         x.fillStyle = '#f27ab8';
         x.font = `700 19px ${MONO}`;
-        x.fillText(current.kind === 'plan' ? 'approve plan' : 'approve merge', 40, H - 43);
+        x.fillText(current.kind === 'plan' ? S.scrApprovePlan : S.scrApproveMerge, 40, H - 43);
       } else {
         x.fillStyle = '#7f979e';
-        x.fillText(queue.length ? 'next item…' : 'nothing to review', 22, 86);
+        x.fillText(queue.length ? S.scrNext : S.scrNothing, 22, 86);
       }
       tex.needsUpdate = true;
     }
@@ -945,8 +1093,8 @@ export function mountDelivery(root: HTMLElement, maxSessions = 7): DeliveryApi |
       if (s.dirty && s.g.visible) {
         s.dirty = false;
         drawAgentScreen(s);
-        const st = s.state === 'wait' ? (mode === 'before' ? 'waiting on review' : 'waiting on you') : s.state === 'idle' ? (backlog.length ? 'idle' : 'done') : STAGES[SI[s.stage]].name;
-        s.lbl.el.innerHTML = `${mode === 'before' ? 'Developer' : `Session ${s.i + 1}`}<small>${st}</small>`;
+        const st = s.state === 'wait' ? (mode === 'before' ? S.waitReview : S.waitYou) : s.state === 'idle' ? (backlog.length ? S.idle : S.done) : S.stages[s.stage];
+        s.lbl.el.innerHTML = `${mode === 'before' ? S.developer : S.session(s.i + 1)}<small>${st}</small>`;
       }
     }
 
@@ -985,9 +1133,9 @@ export function mountDelivery(root: HTMLElement, maxSessions = 7): DeliveryApi |
     if (scrTick > 0.25) {
       scrTick = 0;
       drawYouScreens();
-      (lblBoard.el.lastChild as HTMLElement).textContent = `${backlog.length} to do`;
-      (lblYou.el.lastChild as HTMLElement).textContent = `${queue.length} waiting`;
-      (lblProd.el.lastChild as HTMLElement).textContent = `${shipped} shipped`;
+      (lblBoard.el.lastChild as HTMLElement).textContent = S.toDo(backlog.length);
+      (lblYou.el.lastChild as HTMLElement).textContent = S.waiting(queue.length);
+      (lblProd.el.lastChild as HTMLElement).textContent = S.shipped(shipped);
       if (qEl) qEl.textContent = String(queue.length);
       if (shipEl) shipEl.textContent = String(shipped);
       const load = Math.round(loadEMA * 100);
@@ -1034,7 +1182,7 @@ export function mountDelivery(root: HTMLElement, maxSessions = 7): DeliveryApi |
       if (changedMode) reset();
       else if (N !== prevN) {
         applyN();
-        if (m === 'after') log('You', 'hu', `set the team to ${N} agent session${N > 1 ? 's' : ''}${N > 5 ? ' (past the healthy range)' : ''}.`);
+        if (m === 'after') log(S.youName, 'hu', S.setTeam(N));
       }
     },
     setPlaying(p) {

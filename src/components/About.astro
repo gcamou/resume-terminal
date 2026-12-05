@@ -1,5 +1,23 @@
 ---
-import { resume } from '../data/resume';
+import { getResume } from '../data/resume';
+import { getLang, pick } from '../i18n';
+
+const lang = getLang(Astro);
+const resume = getResume(lang);
+const t = pick(lang, {
+  en: {
+    alt: "Gerardo's desk: split keyboard, a 'Code is Art' mug and the books Clean Code and C# TDD",
+    caption: '~/desk — where the work happens',
+    title: 'An architect who never stopped writing code.',
+    currently: 'currently →',
+  },
+  es: {
+    alt: "El escritorio de Gerardo: teclado dividido, una taza 'Code is Art' y los libros Clean Code y C# TDD",
+    caption: '~/desk — donde pasa el trabajo',
+    title: 'Un arquitecto que nunca dejó de escribir código.',
+    currently: 'actualmente →',
+  },
+});
 import { sectionPrompts } from '../lib/terminal';
 
 const { person, about } = resume;
@@ -14,15 +32,15 @@ const prompts = sectionPrompts(resume);
       height="930"
       loading="lazy"
       decoding="async"
-      alt="Gerardo's desk: split keyboard, a 'Code is Art' mug and the books Clean Code and C# TDD"
+      alt={t.alt}
     />
-    <figcaption class="mono">~/desk — where the work happens</figcaption>
+    <figcaption class="mono">{t.caption}</figcaption>
   </figure>
   <div class="text reveal">
     <p class="eyebrow">{prompts.about}</p>
-    <h2 id="about-title" class="h2">An architect who never stopped writing code.</h2>
+    <h2 id="about-title" class="h2">{t.title}</h2>
     {about.map((p) => <p class="para">{p}</p>)}
-    <p class="current mono"><span>currently →</span> <strong>{person.currentRole}</strong></p>
+    <p class="current mono"><span>{t.currently}</span> <strong>{person.currentRole}</strong></p>
     <ul class="chips">
       {person.languages.map((l) => <li>{l}</li>)}
       <li>{person.location}</li>
@@ -99,7 +117,7 @@ const prompts = sectionPrompts(resume);
   }
   .chips li {
     padding: 6px 12px;
-    border: 1px solid #24434d;
+    border: 1px solid var(--border-strong);
     border-radius: 999px;
   }
 </style>

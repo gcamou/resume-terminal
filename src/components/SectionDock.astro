@@ -1,32 +1,75 @@
 ---
 // Floating command dock: appears once the hero scrolls away, shows the current section as a
 // terminal prompt, lets visitors jump between sections and opens a command palette (⌘K or /).
-import { resume } from '../data/resume';
+import { getResume } from '../data/resume';
+import { getLang, pick } from '../i18n';
 
+const lang = getLang(Astro);
+const resume = getResume(lang);
+
+// `label` mirrors a path (~/about), so it stays English; `title` is the human name.
 const sections = [
-  { id: 'top', label: 'home', title: 'Top' },
-  { id: 'about', label: 'about', title: 'About' },
-  { id: 'strengths', label: 'strengths', title: 'What I bring' },
-  { id: 'platform', label: 'ai', title: 'AI architecture' },
-  { id: 'scale', label: 'scale', title: 'Scale delivery with agentic AI' },
-  { id: 'ask', label: 'ask', title: 'Ask me' },
-  { id: 'experience', label: 'experience', title: 'Experience' },
-  { id: 'skills', label: 'skills', title: 'Skills' },
-  { id: 'resume', label: 'resume', title: 'Resume' },
-  { id: 'fit', label: 'fit', title: 'Fit check' },
-  { id: 'contact', label: 'contact', title: 'Contact' },
+  { id: 'top', label: 'home', title: pick(lang, { en: 'Top', es: 'Inicio' }) },
+  { id: 'about', label: 'about', title: pick(lang, { en: 'About', es: 'Sobre mí' }) },
+  { id: 'strengths', label: 'strengths', title: pick(lang, { en: 'What I bring', es: 'Lo que aporto' }) },
+  { id: 'platform', label: 'ai', title: pick(lang, { en: 'AI architecture', es: 'Arquitectura de IA' }) },
+  { id: 'scale', label: 'scale', title: pick(lang, { en: 'Scale delivery with agentic AI', es: 'Escala tu entrega con IA' }) },
+  { id: 'ask', label: 'ask', title: pick(lang, { en: 'Ask me', es: 'Pregúntame' }) },
+  { id: 'experience', label: 'experience', title: pick(lang, { en: 'Experience', es: 'Experiencia' }) },
+  { id: 'skills', label: 'skills', title: pick(lang, { en: 'Skills', es: 'Habilidades' }) },
+  { id: 'resume', label: 'resume', title: pick(lang, { en: 'Resume', es: 'Currículum' }) },
+  { id: 'fit', label: 'fit', title: pick(lang, { en: 'Fit check', es: '¿Encajo en tu vacante?' }) },
+  { id: 'contact', label: 'contact', title: pick(lang, { en: 'Contact', es: 'Contacto' }) },
 ];
 
+const t = pick(lang, {
+  en: {
+    nav: 'Section navigation',
+    top: 'Back to top',
+    prev: 'Previous section',
+    next: 'Next section',
+    openPalette: 'Open command palette',
+    palette: 'Command palette',
+    placeholder: 'jump to…',
+    close: 'Close',
+    list: 'Commands',
+    empty: 'command not found',
+    foot: '↑↓ move · enter open · esc close',
+    download: 'Download resume (PDF)',
+    email: (e: string) => `Email ${e}`,
+    linkedin: 'Open LinkedIn',
+    github: 'Open GitHub',
+  },
+  es: {
+    nav: 'Navegación por secciones',
+    top: 'Volver al inicio',
+    prev: 'Sección anterior',
+    next: 'Sección siguiente',
+    openPalette: 'Abrir paleta de comandos',
+    palette: 'Paleta de comandos',
+    placeholder: 'ir a…',
+    close: 'Cerrar',
+    list: 'Comandos',
+    empty: 'command not found',
+    foot: '↑↓ mover · enter abrir · esc cerrar',
+    download: 'Descargar currículum (PDF)',
+    email: (e: string) => `Escribir a ${e}`,
+    linkedin: 'Abrir LinkedIn',
+    github: 'Abrir GitHub',
+  },
+});
+
+// Hints are extra search terms; the Spanish page also matches the English ones.
 const actions = [
-  { kind: 'link', href: resume.resumePdf.path, label: 'Download resume (PDF)', hint: 'pdf cv download', download: true },
-  { kind: 'link', href: `mailto:${resume.contact.email}`, label: `Email ${resume.contact.email}`, hint: 'mail email contact' },
-  { kind: 'link', href: resume.contact.linkedin, label: 'Open LinkedIn', hint: 'linkedin social' },
-  { kind: 'link', href: resume.contact.github, label: 'Open GitHub', hint: 'github code' },
+  { kind: 'link', href: resume.resumePdf.path, label: t.download, hint: 'pdf cv download descargar curriculum currículum', download: true },
+  { kind: 'link', href: `mailto:${resume.contact.email}`, label: t.email(resume.contact.email), hint: 'mail email contact correo contacto' },
+  { kind: 'link', href: resume.contact.linkedin, label: t.linkedin, hint: 'linkedin social' },
+  { kind: 'link', href: resume.contact.github, label: t.github, hint: 'github code codigo código' },
 ];
 ---
 
 <div class="dock-wrap" data-dock hidden>
-  <nav class="dock" aria-label="Section navigation">
+  <nav class="dock" aria-label={t.nav}>
     <span class="bar" aria-hidden="true"><span class="fill" data-progress></span></span>
 
     <span class="prompt mono" aria-live="polite">
@@ -47,16 +90,16 @@ const actions = [
       }
     </ol>
 
-    <button class="icon top" type="button" data-top aria-label="Back to top">
+    <button class="icon top" type="button" data-top aria-label={t.top}>
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14" /><path d="M12 20V9" /><path d="m7 13 5-5 5 5" /></svg>
     </button>
-    <button class="icon step" type="button" data-step="-1" aria-label="Previous section">
+    <button class="icon step" type="button" data-step="-1" aria-label={t.prev}>
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6" /></svg>
     </button>
-    <button class="icon step" type="button" data-step="1" aria-label="Next section">
+    <button class="icon step" type="button" data-step="1" aria-label={t.next}>
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
     </button>
-    <button class="kbd mono" type="button" data-open aria-haspopup="dialog" aria-label="Open command palette">
+    <button class="kbd mono" type="button" data-open aria-haspopup="dialog" aria-label={t.openPalette}>
       <span class="k-full">⌘K</span><span class="k-short" aria-hidden="true">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16" /><path d="M4 12h16" /><path d="M4 17h10" /></svg>
       </span>
@@ -64,13 +107,13 @@ const actions = [
   </nav>
 </div>
 
-<dialog class="palette" data-palette aria-label="Command palette">
+<dialog class="palette" data-palette aria-label={t.palette}>
   <form method="dialog" class="pal-in">
     <label class="mono" for="pal-q"><span class="user">{resume.person.handle}</span> <span class="path">~</span> ❯</label>
-    <input id="pal-q" type="text" autocomplete="off" spellcheck="false" placeholder="jump to…" data-q />
-    <button class="esc mono" type="submit" aria-label="Close">esc</button>
+    <input id="pal-q" type="text" autocomplete="off" spellcheck="false" placeholder={t.placeholder} data-q />
+    <button class="esc mono" type="submit" aria-label={t.close}>esc</button>
   </form>
-  <ul class="pal-list" role="listbox" aria-label="Commands" tabindex="-1" data-list>
+  <ul class="pal-list" role="listbox" aria-label={t.list} tabindex="-1" data-list>
     {
       sections.map((s) => (
         <li>
@@ -99,8 +142,8 @@ const actions = [
       ))
     }
   </ul>
-  <p class="pal-empty mono" data-empty hidden>command not found</p>
-  <p class="pal-foot mono">↑↓ move · enter open · esc close</p>
+  <p class="pal-empty mono" data-empty hidden>{t.empty}</p>
+  <p class="pal-foot mono">{t.foot}</p>
 </dialog>
 
 <script>
@@ -289,8 +332,8 @@ const actions = [
     backdrop-filter: blur(14px) saturate(140%);
     -webkit-backdrop-filter: blur(14px) saturate(140%);
     box-shadow:
-      0 18px 48px rgb(0 0 0 / 0.5),
-      0 0 0 1px rgb(79 214 196 / 0.06) inset;
+      0 18px 48px var(--shadow),
+      0 0 0 1px color-mix(in srgb, var(--cyan) 6%, transparent) inset;
     overflow: hidden;
   }
   .bar {
@@ -299,7 +342,7 @@ const actions = [
     right: 0;
     bottom: 0;
     height: 2px;
-    background: rgb(79 214 196 / 0.08);
+    background: color-mix(in srgb, var(--cyan) 8%, transparent);
   }
   .fill {
     display: block;
@@ -349,7 +392,7 @@ const actions = [
     width: 7px;
     height: 7px;
     border-radius: 999px;
-    background: #3d6370;
+    background: var(--border-strong);
     transition:
       width 0.35s cubic-bezier(0.2, 0.9, 0.25, 1.2),
       background 0.25s;
@@ -392,7 +435,7 @@ const actions = [
   }
   .icon:hover,
   .kbd:hover {
-    background: #163039;
+    background: var(--pressed);
     color: var(--text);
   }
   .icon:active,
@@ -407,7 +450,7 @@ const actions = [
     font-weight: 700;
   }
   .kbd:hover {
-    background: #6fe3d3;
+    background: var(--cyan-hover);
     color: var(--on-accent);
   }
   .k-short {
@@ -431,7 +474,7 @@ const actions = [
     border: 1px solid var(--border-strong);
     background: var(--surface);
     color: var(--text);
-    box-shadow: 0 30px 80px rgb(0 0 0 / 0.6);
+    box-shadow: 0 30px 80px var(--shadow);
     overflow: hidden;
   }
   .palette[open] {
@@ -440,7 +483,7 @@ const actions = [
     animation: pop 0.22s cubic-bezier(0.2, 0.9, 0.25, 1.2);
   }
   .palette::backdrop {
-    background: rgb(4 10 12 / 0.6);
+    background: var(--scrim);
     backdrop-filter: blur(4px);
   }
   @keyframes pop {

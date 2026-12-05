@@ -1,5 +1,10 @@
 ---
-import { resume } from '../data/resume';
+import { getResume } from '../data/resume';
+import { getLang } from '../i18n';
+
+const lang = getLang(Astro);
+const resume = getResume(lang);
+const bye = lang === 'es' ? 'logout — gracias por pasar' : 'logout — thanks for stopping by';
 
 const year = new Date().getFullYear();
 const { handle, name } = resume.person;
@@ -12,13 +17,13 @@ const { handle, name } = resume.person;
       <span class="typed">exit</span>
     </p>
     <p class="copy">© {year} {name} · gcamou.io</p>
-    <p class="bye">logout — thanks for stopping by <span class="ok" aria-hidden="true">✓</span></p>
+    <p class="bye">{bye} <span class="ok" aria-hidden="true">✓</span></p>
   </div>
 </footer>
 
 <style>
   footer {
-    border-top: 1px solid #16303a;
+    border-top: 1px solid var(--band-border);
   }
   /* Bottom padding keeps the floating section dock (SectionDock.astro) from covering the footer. */
   .inner {
